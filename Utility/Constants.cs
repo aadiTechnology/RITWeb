@@ -1091,7 +1091,8 @@ namespace Utility
             StudentwiseProgressReportTPS_NurseryTo2nd = 114,
             StudentwiseProgressReportTPS_3TO8=115,
             StudentwiseProgressReportTSA_NurseryTo2nd = 116,
-            StudentwiseProgressReportTSA_3TO8 = 117
+            StudentwiseProgressReportTSA_3TO8 = 117,
+            HPCReportForPPSN = 118
         }
 
 		public enum BarcodeChar

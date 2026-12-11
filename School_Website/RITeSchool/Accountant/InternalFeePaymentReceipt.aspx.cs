@@ -38,6 +38,8 @@ public partial class InternalFeePaymentReceipt : SchoolBase
             //{
 				this.Page.Title = Constants.S_TITLE_FOR_PAGE;
 				//GetReceiptDetails();
+                if (OpenPpsnRegularReceipt())
+                    return;
                 DisplayReport();               
             //}
 		}
@@ -226,26 +228,26 @@ public partial class InternalFeePaymentReceipt : SchoolBase
 		
 		if (!QueryString["ToDate"].IsNull())
 			hidToDate.Value = QueryString["ToDate"];
-		
-		if (!QueryString["ToDate"].IsNull())
+
+        if (!QueryString["IncludePaid"].IsNull())
 			hidIncludePaid.Value = QueryString["IncludePaid"];
-		
-		if (!QueryString["ToDate"].IsNull())
+
+        if (!QueryString["PayForNextYear"].IsNull())
 			hidPayForNextYear.Value = QueryString["PayForNextYear"];
-		
-		if (!QueryString["ToDate"].IsNull())
+
+        if (!QueryString["IsRegNoFilter"].IsNull())
 			hidIsRegNoFilter.Value = QueryString["IsRegNoFilter"];
-		
-		if (!QueryString["ToDate"].IsNull())
+
+        if (!QueryString["StandardID"].IsNull())
 			hidStandardID.Value = QueryString["StandardID"];
-		
-		if (!QueryString["ToDate"].IsNull())
+
+        if (!QueryString["DivisionID"].IsNull())
 			hidDivisionID.Value = QueryString["DivisionID"];
-		
-		if (!QueryString["ToDate"].IsNull())
+
+        if (!QueryString["FeeTypeID"].IsNull())
 			hidFeeTypeID.Value = QueryString["FeeTypeID"];
-		
-		if (!QueryString["ToDate"].IsNull())
+
+        if (!QueryString["pIndex"].IsNull())
 			hidPageIndex.Value = QueryString["pIndex"];
 
         if (!QueryString["Date"].IsNull())
@@ -269,6 +271,68 @@ public partial class InternalFeePaymentReceipt : SchoolBase
 																					 hidFeeTypeID.Value 
 																					 ));
 	}
+
+    /// <summary>
+    /// PPSN Non Refundable Deposit uses the regular PPSN receipt (FeeRecieptPPSN).
+    /// Every other internal fee keeps the existing receipt.
+    /// </summary>
+    private bool OpenPpsnRegularReceipt()
+    {
+        if (moSchool != Constants.SchoolId.PPSN || IsNextYearPayment || hidDuplicateInternalFeeDetailsId.Value.ToInt() != Constants.I_ZERO)
+            return false;
+
+        DataSet oDS = InternalFeeDetailsBL.GetRecieptDetails(miSchoolId, hidReceiptNo.Value.ToInt(), hidInternalFeeDetailsId.Value.ToInt(), miAcademicYearId, miAcademicYearId, hidStudentId.Value.ToInt(), Constants.I_ZERO, false, Constants.I_ZERO);
+        if (oDS == null || oDS.Tables.Count == 0 || oDS.Tables[0].Rows.Count == 0)
+            return false;
+
+        DataRow oRow = oDS.Tables[0].Rows[Constants.I_ZERO];
+        if (!IsNonRefundableDeposit(oRow))
+            return false;
+
+        string sReceiptNo = hidReceiptNo.Value;
+        if (oDS.Tables[0].Columns.Contains("ReceiptNo") && !Convert.ToString(oRow["ReceiptNo"]).IsNullOrEmpty())
+            sReceiptNo = Convert.ToString(oRow["ReceiptNo"]);
+
+        string sAcademicYear = hidAcaYear.Value.IsNullOrEmpty() ? miAcademicYearId.ToString() : hidAcaYear.Value;
+        string sQueryString = CommonUtility.EncryptQuerystring(string.Format("ReceiptNo={0}&AcademicYear={1}", sReceiptNo, sAcademicYear));
+        Response.Redirect("FeesMiniReceipt.aspx?" + sQueryString, false);
+        Context.ApplicationInstance.CompleteRequest();
+        return true;
+    }
+
+    /// <summary>
+    /// Fee type or payable-for text identifies a Non Refundable Deposit.
+    /// </summary>
+    private static bool IsNonRefundableDeposit(DataRow aoReceiptRow)
+    {
+        return ContainsNonRefundableDeposit(aoReceiptRow, "Fee_Type")
+            || ContainsNonRefundableDeposit(aoReceiptRow, "Payable_For");
+    }
+
+    private static bool ContainsNonRefundableDeposit(DataRow aoReceiptRow, string asColumnName)
+    {
+        if (aoReceiptRow == null || asColumnName.IsNullOrEmpty() || !aoReceiptRow.Table.Columns.Contains(asColumnName))
+            return false;
+
+        string sFeeText = Convert.ToString(aoReceiptRow[asColumnName]);
+        if (sFeeText.IsNullOrEmpty())
+            return false;
+
+        foreach (string sPart in sFeeText.Split(','))
+        {
+            string sName = sPart.Trim().Replace("-", " ");
+            int iAmountStart = sName.LastIndexOf(" (", StringComparison.Ordinal);
+            if (iAmountStart > 0)
+                sName = sName.Substring(0, iAmountStart).Trim();
+            while (sName.Contains("  "))
+                sName = sName.Replace("  ", " ");
+
+            if (string.Equals(sName, "Non Refundable Deposit", StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// This method is used to display report in viewer.
@@ -307,7 +371,8 @@ public partial class InternalFeePaymentReceipt : SchoolBase
 
             if(moSchool == Constants.SchoolId.SNS)
                 crReportDocument = oReportDisplay.GetReportDocument(Constants.ExportReports.InternalFeeReceiptSNS, kvp);
-            else
+            
+            else 
                 crReportDocument = oReportDisplay.GetReportDocument(Constants.ExportReports.InternalFeeReceipt, kvp);
 
             reportViewer.AllowedExportFormats = ViewerExportFormats.PdfFormat.ToInt();

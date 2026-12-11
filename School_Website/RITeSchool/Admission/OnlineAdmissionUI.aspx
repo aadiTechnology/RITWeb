@@ -1117,6 +1117,7 @@
                                 <tr id="trItem" runat="server" class="ClsGridRow">
                                     <td align="left" style="padding-left: 10px; width: 10%">
                                         <asp:Label runat="server" ID="StdName" Text='<%#Eval("Standard_Name")%>'></asp:Label>
+                                        <asp:Label ID="lblNote" runat="server"></asp:Label>
                                     </td>
                                     <td align="center" id="tdStartDate" runat="server">
                                         <asp:Label runat="server" ID="formOpenDate" Text='<%#Eval("FormOpenDate","{0:dd-MMM-yyyy hh:mm tt}")%>'></asp:Label>
@@ -1152,6 +1153,7 @@
                                 <tr id="trAltItem" runat="server" class="ClsGridAltRow">
                                     <td align="left" style="padding-left: 10px; width: 10%">
                                         <asp:Label runat="server" ID="StdName" Text='<%#Eval("Standard_Name")%>'></asp:Label>
+                                        <asp:Label ID="lblNote" runat="server" Visible="false"></asp:Label>
                                     </td>
                                     <td align="center" id="tdStartDate" runat="server">
                                         <asp:Label runat="server" ID="formOpenDate" Text='<%#Eval("FormOpenDate","{0:dd-MMM-yyyy hh:mm tt}")%>'></asp:Label>

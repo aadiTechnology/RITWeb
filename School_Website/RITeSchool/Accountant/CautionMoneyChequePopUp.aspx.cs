@@ -159,14 +159,15 @@ public partial class CautionMoneyChequePopUp : SchoolBase
                         if (hidPostBackUrl.Value == "~/StudentPayFeeUI.aspx")
                             SetQueryStringToSaveandPrintControl();
 
-                        string sQueryString = CommonUtility.EncryptQuerystring(String.Format("StudentId={0}&CautionMode={1}&StudentRegNo={2}&PageIndex={3}&PostBackUrl={4}",
+                        string sQueryString = CommonUtility.EncryptQuerystring(String.Format("StudentId={0}&CautionMode={1}&StudentRegNo={2}&PageIndex={3}&PostBackUrl={4}&StudentCautionMoneyId={5}",
                                                                                               hidStudentId.Value,
                                                                                               hidCautionMode.Value,
                                                                                               hidStudentRegNo.Value,
                                                                                               hidPageIndex.Value,
-                                                                                              hidPostBackUrl.Value));
+                                                                                              hidPostBackUrl.Value,
+                                                                                              hidStudentCautionMoneyId.Value));
                         Response.Write(String.Format("<script language='javascript'>window.open('../Accountant/CautionMoneyReciept.aspx?{0}','_new','left=0,top=0,height=500,width=750,status=no,resizable=no,scrollbars=yes')</script>", sQueryString));
-                    }
+                     }
 				}
 			}
 		}

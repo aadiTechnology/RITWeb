@@ -562,6 +562,26 @@ public partial class StudentAssessmentDetailsUI : SchoolBase
             if (oListItem != null)
                 ddlCategory.Items.Remove(oListItem);
         }
+
+        int SelectedYear = Convert.ToInt32(ddlAcademicYear.SelectedValue);
+        if (moSchool == Constants.SchoolId.PPSN && moUserRole == Constants.UserRoles.Student && SelectedYear >= 14)
+        {
+            int iStandardId = Session[Constants.S_SESSION_STUDENT_STANDERED_ID].ToInt();
+            StandardMasterBL oStandardMasterBL = new StandardMasterBL();
+            DataTable dt = StandardMasterBL.GetStandardDetails(iStandardId.ToString(), miSchoolId.ToString(), ddlAcademicYear.SelectedValue);
+
+            string sStandardName = string.Empty;
+            if (dt.Rows[0]["Standard_Name"] != DBNull.Value)
+                sStandardName = dt.Rows[0]["Standard_Name"].ToString();
+
+            List<string> lstStandardList = new List<string> { "3", "4", "5", "6", "7", "8"};            
+            if (lstStandardList.Contains(sStandardName))
+            {
+                ListItem oListItem = ddlCategory.Items.FindByValue("2");
+                if (oListItem != null)
+                    ddlCategory.Items.Remove(oListItem);
+            }
+        }
     }
 
     private void SetDefaultValues()

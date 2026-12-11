@@ -182,4 +182,7 @@ function StandardOnChangeHandler(src) {
             $('#' + _clienthidShowLastSchoolValidation).val("0")
         }
     }
+
+    if (typeof ApplyVpNurseryAadhaarOnStandardChange == "function")
+        ApplyVpNurseryAadhaarOnStandardChange(src);
 }

@@ -5,9 +5,10 @@
     TagPrefix="rjs" %>
 <%@ Register TagPrefix="Wizard" TagName="AdmissionSteps" Src="~/UserControls/AdmissionWizardStepsUC.ascx" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="MainBody" runat="Server">
+    <link rel="stylesheet" type="text/css" href="../Styles/AdmissionFormParentDetails.css?v=1" />
     <script src="../PopCalendar2008/PopCalendarAjaxNet.js" type="text/javascript"></script>
     <script src="../PopCalendar2008/PopCalendarFunctionsAjaxNet.js" type="text/javascript"></script>
-    <div style="width: 97%" align="center">
+    <div style="width: 97%" align="center" class="admFormResponsive">
         <div id="divAdmissionSteps" runat="server">
             <table>
                 <tr>
@@ -57,10 +58,10 @@
                                 </tr>
                                 <tr>
                                    <td class="TxtNormal" style="font-size: 10pt;width:150px;">
-                                                   Add Sibling Details :
+                                                   Add Sibling Details : <asp:CheckBox ID="chkAddSiblingDetails" runat="server" Onclick="HideSiblingDetails()" CssClass="LblSmlRslt" />                
                                    </td>
                                    <td align="left">
-                                         <asp:CheckBox ID="chkAddSiblingDetails" runat="server" Onclick="HideSiblingDetails()" CssClass="LblSmlRslt" />                
+                                         <%--<asp:CheckBox ID="chkAddSiblingDetails" runat="server" Onclick="HideSiblingDetails()" CssClass="LblSmlRslt" />                --%>
                                    </td>
                                 </tr>
                                 <tr id="trSiblingDetails" style="text-align:center;" enableviewstate="true">
@@ -112,12 +113,9 @@
                                     <td colspan="2" style="height:10px;"></td>
                                 </tr>
                                 <tr id="trTwinSelection" runat="server">
-                                    <td class="TxtNormal" style="font-size: 10pt;">
-                                       Twins Selection :                                        
-                                    </td>
-                                    <td align="left">
-                                        <asp:CheckBox ID="chkIsTwins" runat="server" CssClass="LblSmlRslt" />
-                                    </td>
+                                    <td class="TxtNormal" style="font-size: 10pt;" colspan="2" >
+                                       Twins Selection : <asp:CheckBox ID="chkIsTwins" runat="server" CssClass="" />
+                                    </td>                                   
                                 </tr>  
                               </table>
                         </td>
@@ -168,7 +166,7 @@
                                                 <td class="TxtNormal" align="center" style="font-size: 10pt">
                                                     (First Name)
                                                 </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                <td class="TxtNormal" align="center" style="font-size: 10pt" id="tdFatherMiddleName" runat="server">
                                                     (Father's Name)
                                                 </td>
                                                 <%--<td class="TxtNormal" align="center">
@@ -211,7 +209,7 @@
                                                 <td class="TxtNormal" align="center" style="font-size: 10pt">
                                                     (First Name)
                                                 </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                <td class="TxtNormal" align="center" style="font-size: 10pt" id="tdMotherMiddleName" runat="server">
                                                     (Husband's Name)
                                                 </td>
                                             </tr>
@@ -258,7 +256,7 @@
                                         To-Today="true" />
                                     </td>
                                 </tr>
-                                 <tr id="trSPSAadharCardNo" runat="server">
+                                <%-- <tr id="trSPSAadharCardNo" runat="server">
                                     <td class="TxtNormal" style="font-size: 10pt">
                                         Aadhar Card Number:
                                     </td>
@@ -288,7 +286,8 @@
                                         <asp:RegularExpressionValidator ID="RegularExpressionValidator2" runat="server" viewstatemode="Enabled" Display="None" ControlToValidate="txtMAadharCard" ErrorMessage="Mother's Aadhar Card Number should be of 12 digits." CssClass="ClsMdtStar"
                                             ValidationExpression="^.{12}$"></asp:RegularExpressionValidator>
                                     </td>
-                                </tr>
+                                </tr>--%>
+                                <%-- Name on Aadhar Card moved to AdmissionFormStudentDetails.aspx.
                                 <tr id="tr1" runat="server">
                                     <td class="TxtNormal" style="font-size: 10pt">
                                         Name on Aadhar Card :
@@ -308,6 +307,7 @@
                                             ControlToCompare="txtMNameOnAadharCard" Operator="NotEqual"></asp:CompareValidator>
                                     </td>
                                 </tr>
+                                --%>
                                 <tr id="trSPSParentPanNo" runat="server" visible="false">
                                     <td class="TxtNormal" style="font-size: 10pt">
                                         Pan Number:
@@ -957,7 +957,7 @@
                         </td>
                     </tr> 
                     <tr id="trImportant" runat="server">
-                        <td class="HeadTxtBWOPadding borderBtm" style="height: 25px" align="left" colspan="4">
+                        <td class="TextNormalB borderBtm" style="height: 25px" align="left" colspan="4">
                             Important:
                         </td>
                     </tr>
@@ -1364,6 +1364,7 @@
                     }
                 }
             }
+            SetMotherRelatedFields();
 
     </script>
     <script src="../Scripts/Admission/AdmissionFormParentDetails.js?version=1.0" type="text/javascript"></script>

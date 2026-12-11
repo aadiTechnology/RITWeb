@@ -1,19 +1,20 @@
 using System;
 using System.Configuration;
-using System.Reflection;
-using BusinessLogic.Exceptions;
-using BusinessLogic;
-using Utility;
-using SchoolEntities;
-using CrystalDecisions.Shared;
-using System.Threading;
-using System.Text;
-
 using System.Data;
+using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Mail;
+using System.Reflection;
+using System.Text;
 using System.Threading;
+using BusinessLogic;
+using BusinessLogic.Exceptions;
 using CrystalDecisions.CrystalReports.Engine;
 using CrystalDecisions.Shared;
+using SchoolEntities;
+using Utility;
+using System.Collections.Generic;
 
 public partial class AdmissionThankYouUI : SchoolBase
 {
@@ -222,7 +223,11 @@ public partial class AdmissionThankYouUI : SchoolBase
                             sFileName = sFileName + "," + sRcptFile + Server.MapPath("~") + @"\RITeSchool\DOWNLOADS\AdmissionForms\Revised Medical History Sheet.pdf" + "," + Server.MapPath("~") + @"\RITeSchool\DOWNLOADS\AdmissionForms\Parental Consent Form.pdf";
 
                         String sMessaegBody = GenerateMesageBody(oAdmissionDetails.StudentName, oAdmissionDetails.AcademicYear, oAdmissionDetails.SalutationId);
-                        CommonUtility.SendMail(sEmailAddress, sAdmissionSenderEmailAddress, "Admission form "+oAdmissionDetails.FormNumber+" "+oAdmissionDetails.StudentName, sMessaegBody, sFileName);
+
+                        if(ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPSH.ToInt())
+                            CommonUtility.SendGoogleSMTPEmail(sEmailAddress, sAdmissionSenderEmailAddress, "Admission form " + oAdmissionDetails.FormNumber + " " + oAdmissionDetails.StudentName, sMessaegBody, sFileName);
+                        else
+                            CommonUtility.SendMail(sEmailAddress, sAdmissionSenderEmailAddress, "Admission form "+oAdmissionDetails.FormNumber+" "+oAdmissionDetails.StudentName, sMessaegBody, sFileName);
                     }
                 }
             }
@@ -235,6 +240,8 @@ public partial class AdmissionThankYouUI : SchoolBase
             ExceptionHandler.WriteExceptionToErrorLog(ex, MethodBase.GetCurrentMethod());
         }
     }
+
+    
 
     private string GenerateMesageBody(string asStudentName, string asAcademicYear, int aiSalutationId)
     {

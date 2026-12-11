@@ -246,6 +246,7 @@ public partial class StudentRegistrationDetails : SchoolBase
             SetStreamDetails();
             SetAadharCardValidationState();
             SetLastSchoolState();
+            SetStreamVisibility();
          }
         catch (Exception ex)
         {
@@ -1269,24 +1270,24 @@ public partial class StudentRegistrationDetails : SchoolBase
   
    private void SetStreamVisibility()
 {
-    if (miSchoolId == Constants.SchoolId.SNS.ToInt() && (miAcademicYearId == 13 || miAcademicYearId == 14))
+    if (miSchoolId == Constants.SchoolId.SNS.ToInt() && (hidAcademicYearId.Value.ToInt()==13 || hidAcademicYearId.Value.ToInt() == 14))
     {
         lblCommerceSubjects.Text = "English, Business Studies, Accountancy, Economic";
         rdoStream_ComMaths.Text = "Applied Mathematics";
         chkUGEntrance.Visible = true;
         rdoStream_SciGr2CompSci.Visible = false;
+        chkStream_ComCA.Text = "CA Foundation";
 
-        if (miAcademicYearId == 13)
+      if (hidAcademicYearId.Value.ToInt() == 13)
         {
             lblArtsSubjects.Text = "English, Business Studies, Psychology";
-            chkStream_ComCA.Text = "CA Foundation";
 
             if (hidStandardName.Value == "12 Art")
             {
                 lblArtsSubjects.Text = "English, Business Studies, Psychology, Economics";
             }
         }
-        else if (miAcademicYearId == 14)
+        else if (hidAcademicYearId.Value.ToInt() == 14)
         {
             chkStream_SciGr1JEE.Text = "CET";
             chkStream_SciGr2Neet.Text = "CET";

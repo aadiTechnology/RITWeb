@@ -116,17 +116,27 @@ public partial class AdmissionFormParentDetails : SchoolBase
                 System.Drawing.Color oBackColor = System.Drawing.Color.FromName("#FFFFA0");
 
                 List<WebControl> lstControls = new List<WebControl> { 
-                txtFSurname, txtMSurname, txtFAadharCard, txtFQuali, txtFMotherTounge, txtFLangSpoken, cmbFReligion,
-                txtFNationality, txtFIncome,txtFCompany,txtFOrgAddress,txtFOccDetails,txtFOffPhone,txtFEmail,txtMAadharCard,txtMQuali,txtMMotherTounge,txtMLangSpoken,cmbMBloodGroup,cmbMReligion,txtMNationality,cmbMOccupation,
-                txtMIncome,txtMCompany,txtMOrgAddress,txtMOccDetails,txtMOffPhone,txtMEmail,txtFNameOnAadharCard,txtMNameOnAadharCard
+                txtFSurname, txtMSurname, txtFQuali, txtFMotherTounge, txtFLangSpoken, cmbFReligion,
+                txtFNationality, txtFIncome,txtFCompany,txtFOrgAddress,txtFOccDetails,txtFOffPhone,txtFEmail,txtMQuali,txtMMotherTounge,txtMLangSpoken,cmbMBloodGroup,cmbMReligion,txtMNationality,cmbMOccupation,
+                txtMIncome,txtMCompany,txtMOrgAddress,txtMOccDetails,txtMOffPhone,txtMEmail
                 };
 
                 foreach (var ctrl in lstControls)
                     ctrl.BackColor = oBackColor;
 
-                List<WebControl> lstValidators = new List<WebControl> { reqValtxtFSurname, reqValtxtMSurname, reqValFAadharCard, reqValFQuali, reqValFMotherTounge, reqValFLangSpoken,
+                if (cmbMOccupation.SelectedItem != null && cmbMOccupation.SelectedItem.Text == "House Wife")
+                {
+                    txtMIncome.BackColor = System.Drawing.Color.White;
+                    txtMCompany.BackColor = System.Drawing.Color.White;
+                    txtMOrgAddress.BackColor = System.Drawing.Color.White;
+                    txtMOccDetails.BackColor = System.Drawing.Color.White;
+                    txtMOffPhone.BackColor = System.Drawing.Color.White;
+                    txtMEmail.BackColor = System.Drawing.Color.White;
+                }
+
+                List<WebControl> lstValidators = new List<WebControl> { reqValtxtFSurname, reqValtxtMSurname, reqValFQuali, reqValFMotherTounge, reqValFLangSpoken,
                 reqValFReligion, reqValtxtFNationality, reqValtxtFCompany,reqValtxtFOrgAddress, reqValFOccDetails,reqValFOffPhone, reqValtxtFEmail, 
-                reqValMAadharCard, reqValMQuali, reqValtxtMMotherTounge, reqValMLangSpoken, reqValMReligion, reqValMNationality, reqValcmbMOccupation, reqValFNameOnAadhar, reqValMNameOnAadhar};
+                reqValMQuali, reqValtxtMMotherTounge, reqValMLangSpoken, reqValMReligion, reqValMNationality, reqValcmbMOccupation};
                 foreach (var ctrl in lstValidators)
                     ctrl.Enabled = true;
 
@@ -146,21 +156,20 @@ public partial class AdmissionFormParentDetails : SchoolBase
 
             if (ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPSH.ToInt() || ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.DPIS.ToInt() || ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.DPISRAVET.ToInt())
             {
-                reqValFAadharCard.Enabled = true;
-                reqValMAadharCard.Enabled = true;
-                reqValFNameOnAadhar.Enabled = true;
-                reqValMNameOnAadhar.Enabled = true;
+                //reqValFAadharCard.Enabled = true;
+                //reqValMAadharCard.Enabled = true;
                 
-                txtFAadharCard.BackColor = System.Drawing.Color.FromName("#FFFFA0");
-                txtMAadharCard.BackColor = System.Drawing.Color.FromName("#FFFFA0");
-                txtFNameOnAadharCard.BackColor = System.Drawing.Color.FromName("#FFFFA0");
-                txtMNameOnAadharCard.BackColor = System.Drawing.Color.FromName("#FFFFA0");
+                //txtFAadharCard.BackColor = System.Drawing.Color.FromName("#FFFFA0");
+                //txtMAadharCard.BackColor = System.Drawing.Color.FromName("#FFFFA0");
             }
 
             if (ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPSN.ToInt())
             {
                 cmp_valFOcc.Enabled = false;
                 cmbFOccupation.BackColor = System.Drawing.Color.White;
+
+                tdMotherMiddleName.InnerText = "(Middle Name)";
+                tdFatherMiddleName.InnerText = "(Middle Name)";
             }
 
             if (!Convert.ToBoolean(QueryString["EnableAdmissionFormFee"]))
@@ -443,7 +452,6 @@ public partial class AdmissionFormParentDetails : SchoolBase
             trSPSParentMobile.Visible = true;
             trSPSParentPanNo.Visible = true;
             trSPSParentOrgAddress.Visible = true;
-            trSPSAadharCardNo.Visible = true;
 
             trPTAAssociation.Visible = false;
             trPTAControls.Visible = false;
@@ -490,11 +498,10 @@ public partial class AdmissionFormParentDetails : SchoolBase
             txtFOccDetails.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FOccupationDetails"].ToString();
             txtFFaxNo.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FFaxNumber"].ToString();
 
-            txtFAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FAadharCardNumber"].ToString();
-            txtMAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MAadharCardNumber"].ToString();
+            //txtFAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FAadharCardNumber"].ToString();
+            //txtMAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MAadharCardNumber"].ToString();
 
-            txtFNameOnAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FatherNameOnAadharCard"].ToString();
-            txtMNameOnAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MotherNameOnAadharCard"].ToString();
+            // Name as per Aadhar Card is entered on AdmissionFormStudentDetails.aspx.
 
             txtMIncome.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MAnnualIncome"].ToString();
             txtFIncome.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FAnnualIncome"].ToString();
@@ -522,8 +529,7 @@ public partial class AdmissionFormParentDetails : SchoolBase
                     txtFDOB.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FDOB"].ToDateTime().ToString(Constants.S_DATE_FORMAT);
 
                 txtFPanNo.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FPanNo"].ToString();
-                txtFAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FAadharCardNumber"].ToString();
-                txtFNameOnAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FatherNameOnAadharCard"].ToString();
+                //txtFAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FAadharCardNumber"].ToString();
                 cmbFBloodGroup.SelectedValue = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FBloodGroup"].ToString();
                 txtFOrgAddress.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["FOfficeAddress"].ToString();
 
@@ -531,8 +537,7 @@ public partial class AdmissionFormParentDetails : SchoolBase
                     txtMDOB.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MDOB"].ToDateTime().ToString(Constants.S_DATE_FORMAT);
 
                 txtMPanNo.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MPanNo"].ToString();
-                txtMAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MAadharCardNumber"].ToString();
-                txtFNameOnAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MotherNameOnAadharCard"].ToString();
+                //txtMAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MAadharCardNumber"].ToString();
                 txtMMobileNo.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MMobileNo"].ToString();
                 cmbMBloodGroup.SelectedValue = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MBloodGroup"].ToString();
                 txtMOrgAddress.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["MOfficeAddress"].ToString();
@@ -645,9 +650,7 @@ public partial class AdmissionFormParentDetails : SchoolBase
                 txtFOffPhone.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["Office_Phone_Number"].ToString();
                 txtFEmail.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["EmailAddress"].ToString();
                 txtFFaxNo.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["FaxNumber"].ToString();
-                txtFAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["AadharCardNumber"].ToString();
-
-                txtFNameOnAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["NameAsPerAadharCard"].ToString();
+                //txtFAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["AadharCardNumber"].ToString();
                 
                 txtFSector.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["Sector"].ToString();
                 txtFNationality.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[0]["Nationality"].ToString();
@@ -668,8 +671,7 @@ public partial class AdmissionFormParentDetails : SchoolBase
                     txtMOffPhone.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["Office_Phone_Number"].ToString();
                     //txtMEmail.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["EmailAddress"].ToString();
                     txtMFaxNo.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["FaxNumber"].ToString();
-                    txtMAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["AadharCardNumber"].ToString();
-                    txtMNameOnAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["NameAsPerAadharCard"].ToString();
+                    //txtMAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["AadharCardNumber"].ToString();
                     txtMSector.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["Sector"].ToString();
                     txtMNationality.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["Nationality"].ToString();
                     txtMOrgAddress.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_PARENT_DETAILS].Rows[1]["OfficeAddress"].ToString();
@@ -1335,15 +1337,12 @@ public partial class AdmissionFormParentDetails : SchoolBase
         attr.Value = txtFDOB.Text.Trim();
         oXmlNode.Attributes.Append(attr);
 
-        sAtrrName = "AadharCardNo";
-        attr = oDoc.CreateAttribute(sAtrrName);
-        attr.Value = txtFAadharCard.Text.Trim();
-        oXmlNode.Attributes.Append(attr);
+        //sAtrrName = "AadharCardNo";
+        //attr = oDoc.CreateAttribute(sAtrrName);
+        //attr.Value = txtFAadharCard.Text.Trim();
+        //oXmlNode.Attributes.Append(attr);
 
-        sAtrrName = "NameAsPerAadharCard";
-        attr = oDoc.CreateAttribute(sAtrrName);
-        attr.Value = txtFNameOnAadharCard.Text.Trim();
-        oXmlNode.Attributes.Append(attr);
+        // NameAsPerAadharCard is saved from AdmissionFormStudentDetails.aspx.
 
         sAtrrName = "PanNo";
         attr = oDoc.CreateAttribute(sAtrrName);
@@ -1482,16 +1481,11 @@ public partial class AdmissionFormParentDetails : SchoolBase
         attr.Value = txtMDOB.Text.Trim();
         oXmlNode.Attributes.Append(attr);
 
-        sAtrrName = "AadharCardNo";
-        attr = oDoc.CreateAttribute(sAtrrName);
-        attr.Value = txtMAadharCard.Text.Trim();
-        oXmlNode.Attributes.Append(attr);
-
-        sAtrrName = "NameAsPerAadharCard";
-        attr = oDoc.CreateAttribute(sAtrrName);
-        attr.Value = txtMNameOnAadharCard.Text.Trim();
-        oXmlNode.Attributes.Append(attr);
-
+        //sAtrrName = "AadharCardNo";
+        //attr = oDoc.CreateAttribute(sAtrrName);
+        //attr.Value = txtMAadharCard.Text.Trim();
+        //oXmlNode.Attributes.Append(attr);
+      
         sAtrrName = "PanNo";
         attr = oDoc.CreateAttribute(sAtrrName);
         attr.Value = txtMPanNo.Text.Trim();

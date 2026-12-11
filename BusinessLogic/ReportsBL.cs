@@ -903,7 +903,13 @@ namespace BusinessLogic
 
             return oDS;
         }
-
+        public static DataSet GetDetailsForHolisticReportForPrePrimaryPioneerStd(int aiSchoolId, int aiAcademicYearId, int aiStdId, int aiDivId, int aiStudentId, int aiTermId, bool abIsFromReportScreen)
+        {
+            DataSet oDS = ReportsDC.GetDetailsForPrePrimaryPioneerTerm1Report(aiSchoolId, aiAcademicYearId, aiStdId, aiDivId, aiStudentId, aiTermId, abIsFromReportScreen);
+            oDS.Tables[0].TableName = "StudentDetails";
+            oDS.Tables[1].TableName = "StudentSkillSummary";
+            return oDS;
+        }
         public static DataSet GetDetailsForHolisticReportFor6to8SNS(int aiSchoolId, int aiAcademicYearId, int aiStandardId, int aiDivisionId, int aiStudentId)
         {
             DataSet oDS = ReportsDC.GetDetailsForHolisticReportFor6to8SNS(aiSchoolId, aiAcademicYearId, aiStandardId, aiDivisionId, aiStudentId);
@@ -912,6 +918,15 @@ namespace BusinessLogic
             oDS.Tables[2].TableName = "SkillDetails";
             oDS.Tables[3].TableName = "MarkDetails";
             oDS.Tables[4].TableName = "PercentageGrade";            
+            return oDS;
+        }
+
+        public static DataSet GetDetailsForHolisticReportForPPSN(int aiSchoolId, int aiAcademicYearId, int aiStandardId, int aiDivisionId, int aiStudentId, int aiTermId, bool abIsFromReportScreen)
+        {
+            DataSet oDS = ReportsDC.GetDetailsForHolisticReportForPPSN(aiSchoolId, aiAcademicYearId, aiStandardId, aiDivisionId, aiStudentId, aiTermId, abIsFromReportScreen);
+            oDS.Tables[0].TableName = "StudentDetails";
+            oDS.Tables[1].TableName = "StudentSkillDetails";
+            oDS.Tables[2].TableName = "MyFavourite";
             return oDS;
         }
 
@@ -927,6 +942,16 @@ namespace BusinessLogic
         public static string GetReportFilePath(int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId)
         {
             return ReportsDC.GetReportFilePath(aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
+        }
+
+        public static string GetUsedVwOrUSPName(int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId)
+        {
+            return ReportsDC.GetUsedVwOrUSPName(aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
+        }
+
+        public static bool CheckIsRecordExists(List<ParameterPair> aoParameterPairs, int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId, string asRecordSelectionFormula)
+        {
+            return ReportsDC.CheckIsRecordExists(aoParameterPairs, aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId, asRecordSelectionFormula);
         }
     }
 }

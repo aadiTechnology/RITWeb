@@ -6,7 +6,9 @@
 
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.OleDb;
 using System.Data.SqlClient;
@@ -14,10 +16,13 @@ using System.Data.SqlTypes;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Net.Mail;
 using System.Reflection;
+using System.Resources;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Web;
 using System.Web.Caching;
 using System.Web.UI;
@@ -25,10 +30,6 @@ using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
 using System.Xml;
 using System.Xml.Serialization;
-using System.Resources;
-using System.Collections;
-using System.Threading;
-using System.Configuration;
 
 namespace Utility
 {
@@ -227,6 +228,76 @@ namespace Utility
 
 			SendMail(asToMailAddress, asFromMailAddress, asSubject, asMailText, asFileName, MailPriority.Normal);
 		}
+
+        public static bool SendGoogleSMTPEmail(string asToMailAddress, string asFromMailAddress, string asSubject, string asMailText, string asFileName)       
+        {
+            try
+            {
+                string sGoogleSMTPHost = ConfigurationManager.AppSettings["GoogleSMTPHost"];
+                string sGoogleSMTPPort = ConfigurationManager.AppSettings["GoogleSMTPPort"];
+                string sAppPassword = ConfigurationManager.AppSettings["GoogleAppPassword"];
+
+                if (!string.IsNullOrEmpty(sAppPassword) && !string.IsNullOrEmpty(sGoogleSMTPHost) && !string.IsNullOrEmpty(sGoogleSMTPPort))
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+                    using (MailMessage mail = new MailMessage())
+                    {
+                        mail.From = new MailAddress(asFromMailAddress);
+
+                        List<string> lstList = asToMailAddress.Split(',').ToList();
+
+                        if (lstList.Count > 0)
+                        {
+                            lstList.ForEach(lst =>
+                            {
+                                if (!string.IsNullOrEmpty(lst))
+                                    mail.To.Add(lst.Trim());
+                            });
+                        }
+
+                        mail.Subject = asSubject;
+                        mail.Body = asMailText;
+                        mail.IsBodyHtml = true;
+
+                        // Add multiple attachments
+                        string[] attachmentPaths = asFileName.Split(',');
+                        if (attachmentPaths != null)
+                        {
+                            foreach (string filePath in attachmentPaths)
+                            {
+                                if (!string.IsNullOrEmpty(filePath))
+                                {
+                                    if (File.Exists(filePath))
+                                    {
+                                        mail.Attachments.Add(new Attachment(filePath));
+                                    }
+                                }
+                            }
+                        }
+
+                        using (SmtpClient smtp = new SmtpClient(sGoogleSMTPHost, sGoogleSMTPPort.ToInt()))
+                        {
+                            smtp.Credentials = new NetworkCredential(
+                                asFromMailAddress,
+                                sAppPassword
+                            );
+
+                            smtp.EnableSsl = true;
+                            smtp.Send(mail);
+                        }
+                    }
+
+                    return true;
+                }
+                else
+                    return false;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return false;
+            }
+        }
 
 		/// <summary>
 		/// 	This method is used to send a mail.

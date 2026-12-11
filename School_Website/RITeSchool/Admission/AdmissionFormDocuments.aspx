@@ -269,7 +269,7 @@
                 <tbody>
                     <tr>
                         <td class="HeadTxtBWOPadding borderBtm" align="left" colspan="4">
-                            Admission Form - Instructions <span id="spnPPSN" runat="server" style="color: red; font-weight: bold;" class="blink-text">(Only for Nanded City Residents)</span>
+                            Admission Form - Instructions <span id="spnPPSN" runat="server" style="color: red;background-color:#ffffa0;font-weight: bold;" class="blink-text">(Admission open for all)</span>
                         </td>
                     </tr>
                     <tr>
@@ -405,7 +405,9 @@
                                 <li>Photocopy of Passport / OCI card (for students migrating from outside India).</li>
                                 <li>Parents from the Reserved Category, who want the caste to be entered in the school register should submit a self-attested copy of the <b>Caste Certificate in the name of the student/ father and issued by the concerned Government Authorities at the time of admission.</b></li>
                                 <li>A self-attested copy of the <b>student’s Aadhaar card and both the parents’ Aadhaar card</b> is mandatory.</li>
-                                <li>Admission to Std. II to Std. VIII will be treated as provisional till the receipt of the original School Leaving / Transfer Certificate from the previous school. The last date for submission of the same is <b id="bPPSN2to8" runat="server">Saturday, 26<sup>th</sup> April, 2025</b>.</li>
+                                <li>Admission to Std. II to Std. VIII will be treated as provisional till the receipt of the original School Leaving / Transfer Certificate from the previous school. 
+                                <%--The last date for submission of the same is <b id="bPPSN2to8" runat="server">Saturday, 26<sup>th</sup> April, 2025</b>.--%>
+                                </li>
                             </ol>
                             <span style="padding-left:25px;"><b>You are requested to carry all the original documents for verification.</b></span>
                         </td>
@@ -431,7 +433,7 @@
                                             <%--<li id="liGrade2" runat="server" visible="false"><b>Activity paper of 1 hour will be conducted on any one Saturday, 18<sup>th</sup>, 25<sup>th</sup> March 2023 and Saturday, 8<sup>th</sup> April 2023 at 10.00 a.m. in school premises, those selected students in merit list will be declared on 18<sup>th</sup>, 25<sup>th</sup> March 2023 and 10<sup>th</sup> April 2023 at 03:00 PM on website and notice board.</b></li>--%>
 
                                             <li id="liGrade2" runat="server" visible="false">Activity paper of 1 hour will be conducted on Saturday, <b>11<sup>th</sup> January 2025</b> and Saturday, <b>25<sup>th</sup> January 2025 at 10.00 a.m.</b> in school premises. Form numbers of selected students in <b>merit list will be declared on 16<sup>th</sup> & 30<sup>th</sup> January 2025 at 03:00 pm on website and notice board.</b> </li>
-                                            <li id="liGrade2to8" runat="server" visible="false">If seats remain vacant and those who have not appeared 7th February 2026 activity, another activity will be conducted on Saturday, 14th February 2026 at 10:00 a.m. in the school premises. The form numbers of selected students (merit list) will be declared on 18th February 2026 at 3:00 p.m. on the school website and notice board.</li>
+                                            <li id="liGrade2to8" runat="server" visible="false">If seats remain vacant and those who have not appeared 6th February 2027 activity, another activity will be conducted on Saturday, 13th February 2027 at 10:00 a.m. in the school premises. The form numbers of selected students (merit list) will be declared on 19th February 2027 at 3:00 p.m. on the school website and notice board.</li>
                                             <li id="AgeCriteriaNurseryNote" runat="server">Age Criteria is as per the Maharashtra Government Resolution No. </br>
                                                 <b># RTE - 2024 / PRA. KRA. 139(E-1446124) / S.D.1 dated 15/10/2026.</b></li>
                                             <li id="NursaryCriteria" runat="server">Eligibility : 3 years complete as on 30<sup>th</sup>
@@ -465,7 +467,7 @@
                                                     as siblings.</span></br> 
                                                 4. If seats remain, Nanded City tenants. <b>(*Bonafide certificate from Nanded City is required)</b></br> 
                                                <span id="spNonNandedResidents" runat="server">5. If seats remain, then Non-Nanded City residents.</span>
-                                                <%--5. If seats remain, then Non-Nanded City residents.--%>
+                                                5. If seats remain, then Non-Nanded City residents.
                                             </li>
                                         </ul>
                                     </td>

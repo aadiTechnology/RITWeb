@@ -1,0 +1,276 @@
+/* ============================================================================
+   AdmissionFormParentDetails.css
+   Scoped, laptop-friendly layout for AdmissionFormParentDetails.aspx ONLY.
+
+   Mirrors the styling of AdmissionFormStudentDetails.css so the two admission
+   steps look consistent. ALL rules are namespaced under ".admFormResponsive"
+   (added to the page's outer container div) so nothing leaks to other pages
+   that share the same class names from the global Styles2.css.
+
+   Goals:
+     - Fit cleanly on a standard laptop (~1366px) with no horizontal scroll.
+     - On larger screens keep the same laptop look: cap + center the form.
+     - Preserve the existing theme (Verdana/Arial, blue section headers,
+       #ffffa0 yellow mandatory highlight, fonts).
+     - No functional change: this file only affects presentation.
+   ============================================================================ */
+
+/* ---- Cap + center the form, predictable box sizing ----------------------- */
+.admFormResponsive {
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.admFormResponsive,
+.admFormResponsive * {
+    box-sizing: border-box;
+}
+
+/* ---- Soft page background behind the centered form ----------------------
+   The form is centered with a max-width, so on wide screens the left/right
+   edges show the master page's white canvas (from <body> and its
+   bgcolor="#FFFFFF" wrapper cells, which live OUTSIDE the .admFormResponsive
+   scope). This stylesheet is loaded ONLY on this page, so tinting body / those
+   wrapper cells here affects this page alone and fills the white strips with a
+   soft, professional blue-gray. (CSS background-color overrides the legacy
+   HTML bgcolor attribute.) */
+body {
+    background-color: #eef2f7;
+}
+
+td[bgcolor="#FFFFFF"],
+td[bgcolor="#ffffff"] {
+    background-color: #eef2f7;
+}
+
+/* Keep the form itself reading as a clean white "sheet" floating on the soft
+   background. The real form panel is #nifty (originally light gray); make it a
+   crisp white surface with a soft border + subtle shadow. */
+.admFormResponsive #nifty {
+    background-color: #ffffff;
+    border: 1px solid #dde4ee;
+    border-radius: 4px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 3px rgba(60, 80, 110, 0.08);
+}
+
+/* ---- Make outer + section tables fit the available width ----------------- */
+.admFormResponsive #nifty > table,
+.admFormResponsive #nifty table[width="100%"] {
+    width: 100%;
+    max-width: 100%;
+    table-layout: auto;
+}
+
+.admFormResponsive #nifty {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Tame the rigid inline label-cell widths so the label column doesn't
+   over-reserve space and push fields far to the right. */
+.admFormResponsive td[style*="width: 250px"],
+.admFormResponsive td[style*="width:250px"],
+.admFormResponsive td[style*="width: 225px"],
+.admFormResponsive td[style*="width:225px"],
+.admFormResponsive td[style*="width: 230px"],
+.admFormResponsive td[style*="width:230px"] {
+    width: 210px;
+    max-width: 210px;
+}
+
+.admFormResponsive td[style*="width: 300px"],
+.admFormResponsive td[style*="width:300px"] {
+    width: auto;
+    max-width: 100%;
+}
+
+/* Neutralize any invisible spacer gif that would dictate a column width. */
+.admFormResponsive img[src*="spacer.gif"] {
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* ---- Normalize input + dropdown widths so rows fit ----------------------- */
+.admFormResponsive input[type="text"],
+.admFormResponsive input[type="password"],
+.admFormResponsive textarea,
+.admFormResponsive select {
+    max-width: 100%;
+}
+
+.admFormResponsive .TxtBox,
+.admFormResponsive .TxtBoxMand {
+    width: 130px;
+}
+
+.admFormResponsive .LrgTxtBox,
+.admFormResponsive .TxtBoxMandLrg {
+    width: 100%;
+    max-width: 560px;
+}
+
+.admFormResponsive .ExLrgTxtBox {
+    width: 240px;
+    max-width: 100%;
+}
+
+.admFormResponsive .TxtBoxMandMid,
+.admFormResponsive .MidTxtBox,
+.admFormResponsive .MidCombo {
+    width: 200px;
+    max-width: 100%;
+}
+
+.admFormResponsive .SmlTxtBox,
+.admFormResponsive .SmlCombo {
+    width: 120px;
+    max-width: 100%;
+}
+
+/* Dropdowns (rendered as <select>) keep enough width to show their options. */
+.admFormResponsive select.TxtBox,
+.admFormResponsive select.TxtBoxMand,
+.admFormResponsive select.MidCombo {
+    width: 180px;
+    max-width: 100%;
+}
+
+/* ---- Spacing, alignment, readability (theme preserved) ------------------- */
+.admFormResponsive .TxtNormal {
+    vertical-align: top;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+/* Keep the blue section header underline tidy edge-to-edge. */
+.admFormResponsive .TextNormalB.borderBtm,
+.admFormResponsive .HeadTxtBWOPadding.borderBtm {
+    padding-bottom: 4px;
+}
+
+/* ---- Group separation: turn each section header into a spaced title band --
+   Every logical group begins with a <td class="TextNormalB borderBtm"> header
+   row. Styling that header cell gives each group a clear "title bar" plus
+   space above it, so the groups read as separate blocks WITHOUT any bordered
+   box. Safe under conditional hiding: a server-hidden header row simply never
+   emits this cell, so no empty band or stray gap appears. */
+.admFormResponsive td.TextNormalB.borderBtm {
+    background-color: #eef4fb;
+    border-bottom: 2px solid #c9d9ec;
+    padding: 6px 0px;
+    border-top: 18px solid #ffffff;
+    width: 100%;
+    letter-spacing: .2px;
+}
+
+/* Balance spacing above the Save/Next button area (centered TxtNormal cell). */
+.admFormResponsive td.TxtNormal[align="center"] {
+    padding-top: 10px;
+}
+
+/* Multiline textareas use the column width up to a readable cap. */
+.admFormResponsive textarea {
+    width: 100%;
+    max-width: 420px;
+    resize: vertical;
+}
+
+/* Collapsible panel titles stay within the capped width. */
+.admFormResponsive .CollapsTitle,
+.admFormResponsive .CollapsedTitle {
+    width: 100%;
+}
+
+/* Guard against any stray element widening the page on large screens.
+   Scoped to the FORM body only (#nifty) so it can never touch the master
+   page's header/logo, which lives outside the form panel. */
+.admFormResponsive #nifty img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ---- Restore the PPS school logo in the header --------------------------
+   ROOT CAUSE (not a CSS issue I introduced): for PPS/PPSH/PPSN schools, the
+   master code-behind (OnlineAdmission.master.cs) replaces the logo <img> with
+   an inline background:url('../../images/PPSLogo.bmp'). That .bmp file does
+   NOT exist on disk (only PPSLogo.gif does), so the header renders as a blank
+   white strip. This page-scoped override repaints the header cell with the
+   logo file that actually exists, using !important to beat the broken inline
+   background. Scoped to this page only (the stylesheet loads only here).
+
+   NOTE: The proper fix is to correct the ".bmp" -> ".gif" reference in
+   OnlineAdmission.master.cs, but that is shared master code-behind and outside
+   this UI-only change; this CSS override fixes the symptom on this page. */
+.PPSTopImg,
+#schoolLogo {
+    background-image: url('../../images/PPSLogo.gif') !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    /* Show the WHOLE logo (scaled to fit) instead of clipping it to the
+       top-left corner. "contain" keeps the full image visible and centered
+       within the header strip, consistent on all sides. */
+    background-size: contain !important;
+    background-color: #ffffff !important;
+    height: 90px !important;
+    min-height: 90px;
+}
+
+/* ---- Parent-page specific field classes ---------------------------------
+   This page uses TxtNormalAdmission / TxtNormalAdmissionMandAdmission /
+   MidTxtNormalAdmission for its inputs (the student page used TxtBox/TxtBoxMand).
+   Give them consistent, tidy widths and a clean border so fields align and
+   look uniform. These classes are not fully defined in the loaded Styles2.css,
+   so set a light border to match the rest of the form. */
+.admFormResponsive .TxtNormalAdmission,
+.admFormResponsive .TxtNormalAdmissionMandAdmission,
+.admFormResponsive .MidTxtNormalAdmission {
+    border: 1px solid #000;
+    font-family: Verdana;
+    font-size: 8pt;
+    max-width: 100%;
+}
+
+/* Name + per-parent fields: a compact, uniform width so boxes align and the
+   three name boxes group tightly instead of spreading across the row. */
+.admFormResponsive .TxtNormalAdmission,
+.admFormResponsive .TxtNormalAdmissionMandAdmission {
+    width: 170px;
+}
+
+/* Wider fields (income, company, etc.) get a bit more room. */
+.admFormResponsive .MidTxtNormalAdmission {
+    width: 220px;
+}
+
+/* Multiline textareas (Company/Organisation Address, Designation/Type of
+   Business) render with class TxtNormalAdmission + TextMode=MultiLine. The
+   170px width above is meant for single-line inputs; for the textareas use a
+   wider, consistent box so the two Father/Mother columns stay balanced and
+   readable. The textarea selector outranks the generic class width. */
+.admFormResponsive textarea.TxtNormalAdmission,
+.admFormResponsive textarea.MidTxtNormalAdmission {
+    width: 100%;
+    max-width: 300px;
+    height: 70px;
+    resize: vertical;
+}
+
+/* Stop the name inner tables (width="100%") from stretching the 3 name boxes
+   across the whole row; let them size to content so the boxes sit together. */
+.admFormResponsive td[colspan="2"] > table[width="100%"] {
+    width: auto;
+}
+
+/* Tighten the caption row "(Last Name) (First Name) ..." under the name boxes
+   so it hugs the inputs. The parent page's name cell is colspan="2" (the
+   student page used colspan="3"), so cover both. */
+.admFormResponsive td[colspan="2"] table td.TxtNormal[align="center"],
+.admFormResponsive td[colspan="3"] table td.TxtNormal[align="center"] {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.1;
+}
+
+

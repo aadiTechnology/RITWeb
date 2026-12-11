@@ -6,7 +6,9 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web.Hosting;
 using Utility;
 
@@ -29,14 +31,19 @@ namespace MobileExportService.Service
         private bool mbIsLateJoinee;
         List<string> mlstPioneerGradeReportStandards = new List<string> { "Senior KG", "1", "2" };
         List<string> mlstThePioneerSchoolGradeReportStandards = new List<string> { "Nursery", "Junior KG", "Senior KG", "1", "2" };
-        
+        List<string> mlstBasicParams = new List<string> { "SchoolName", "AcademicYear", "Organisation Name" };
+
         #endregion
 
         #region Constant(s)
-        
+
+        private const int I_PPS_2020_21 = 51;
         private const int I_PPS_2022_23 = 53;
         private const int I_PPS_2023_24 = 54;
+        private const int I_PPS_2024_25 = 55;
         private const int I_PPS_2025_26 = 56;
+
+        private const string S_GENERIC_ERROR = "Error generating report.";
 
         #endregion
 
@@ -97,10 +104,10 @@ namespace MobileExportService.Service
             {
                 string sRecordSelectionFormula = GetRecordSelectionFormula(aiSchoolId, aiAcademicYearId, aiLoginUserId, aiReportId, aoExportReports, aoParameterPairs);
 
-                if(string.IsNullOrEmpty(sRecordSelectionFormula))
+                if (string.IsNullOrEmpty(sRecordSelectionFormula))
                     return "0:" + "Selection formula should not be blank.";
 
-                 ExportFormatType oExportFormatType = ExportFormatType.PortableDocFormat;
+                ExportFormatType oExportFormatType = ExportFormatType.PortableDocFormat;
                 if (aiExportFormatType != 0)
                     oExportFormatType = (ExportFormatType)aiExportFormatType;
 
@@ -130,12 +137,12 @@ namespace MobileExportService.Service
                 return "0:Parameter list is blank.";
         }
 
-        public string GetReportFileName(int aiSchoolId, int aiAcademicYearId, int aiLoginUserId, int aiReportId, Constants.ExportReports aoExportReports, List<ParameterPair> aoParameterPairs)        
+        public string GetReportFileName(int aiSchoolId, int aiAcademicYearId, int aiLoginUserId, int aiReportId, Constants.ExportReports aoExportReports, List<ParameterPair> aoParameterPairs)
         {
             if (aoParameterPairs.Count > 0)
-            {                
+            {
                 string sRecordSelectionFormula = GetRecordSelectionFormula(aiSchoolId, aiAcademicYearId, aiLoginUserId, aiReportId, aoExportReports, aoParameterPairs);
-                ExportFormatType oExportFormatType = GetFileType(aoExportReports,aiSchoolId,aiReportId); 
+                ExportFormatType oExportFormatType = GetFileType(aoExportReports, aiSchoolId, aiReportId);
 
                 string sFileName = @"\RITeSchool\OtherDownloads\AllDownloads\" + aoExportReports.ToString() + "_" + GetDateFormat() + ".pdf";
                 string sDownloadPath = HostingEnvironment.ApplicationPhysicalPath + sFileName;
@@ -154,7 +161,7 @@ namespace MobileExportService.Service
         }
 
         private ExportFormatType GetFileType(Constants.ExportReports aoExportReports, int aiSchoolId, int aiReportId)
-        {           
+        {
             return ExportFormatType.PortableDocFormat;
         }
 
@@ -215,16 +222,16 @@ namespace MobileExportService.Service
             {
                 sRecordSelectionFormula = "(usp_GetMaterialwiseStockDetails.School_Id}=" + aiSchoolId + "AND usp_GetMaterialwiseStockDetails.Academic_Year_Id}=" + aiAcademicYearId + " AND usp_GetMaterialwiseStockDetails.CategoryId}=" + aoDictParameters["CategoryId"] + " AND usp_GetMaterialwiseStockDetails.ItemIds}=" + aoDictParameters["ItemIds"] + ") @";
             }
-			else if (aoExportReports == Constants.ExportReports.ItemDetailsReport)
-			{
-			   sRecordSelectionFormula = "(usp_GetItemDetailsforReport.SchoolID}=" + aiSchoolId + "AND usp_GetItemDetailsforReport.ItemCode}=" + aoDictParameters["ItemCode"] + "AND usp_GetItemDetailsforReport.ItemName}=" + aoDictParameters["ItemName"] +
-			   "AND usp_GetItemDetailsforReport.RackNo }=" + aoDictParameters["RackNo"] + "AND usp_GetItemDetailsforReport.ShelfNo}=" + aoDictParameters["ShelfNo"] + "AND usp_GetItemDetailsforReport.Hall}=" + aoDictParameters["Hall"] +
-			   "AND usp_GetItemDetailsforReport.IsQtyBelowReorderLevel}=" + aoDictParameters["IsQtyBelowReorderLevel"] +
-			   "AND usp_GetItemDetailsforReport.CategoryId}=" + aoDictParameters["CategoryId"] + ") @";
+            else if (aoExportReports == Constants.ExportReports.ItemDetailsReport)
+            {
+                sRecordSelectionFormula = "(usp_GetItemDetailsforReport.SchoolID}=" + aiSchoolId + "AND usp_GetItemDetailsforReport.ItemCode}=" + aoDictParameters["ItemCode"] + "AND usp_GetItemDetailsforReport.ItemName}=" + aoDictParameters["ItemName"] +
+                "AND usp_GetItemDetailsforReport.RackNo }=" + aoDictParameters["RackNo"] + "AND usp_GetItemDetailsforReport.ShelfNo}=" + aoDictParameters["ShelfNo"] + "AND usp_GetItemDetailsforReport.Hall}=" + aoDictParameters["Hall"] +
+                "AND usp_GetItemDetailsforReport.IsQtyBelowReorderLevel}=" + aoDictParameters["IsQtyBelowReorderLevel"] +
+                "AND usp_GetItemDetailsforReport.CategoryId}=" + aoDictParameters["CategoryId"] + ") @";
             }
             else if (aoExportReports == Constants.ExportReports.GSTInvoiceDetails)
             {
-                sRecordSelectionFormula= "(usp_GetGSTInvoiceReport.School_Id}=" + aiSchoolId + "AND usp_GetGSTInvoiceReport.Academic_Year_Id}=" + aiAcademicYearId + " AND usp_GetGSTInvoiceReport.Invoice_Id}=" + aoDictParameters["Invoice_Id"] + ") @";
+                sRecordSelectionFormula = "(usp_GetGSTInvoiceReport.School_Id}=" + aiSchoolId + "AND usp_GetGSTInvoiceReport.Academic_Year_Id}=" + aiAcademicYearId + " AND usp_GetGSTInvoiceReport.Invoice_Id}=" + aoDictParameters["Invoice_Id"] + ") @";
             }
             else if (aoExportReports == Constants.ExportReports.AdmissionFormReport)
             {
@@ -291,7 +298,7 @@ namespace MobileExportService.Service
                     sRecordSelectionFormula = "(usp_LeavingCertificateForLFS.School_Id}=" + aiSchoolId + " AND  usp_LeavingCertificateForLFS.Enrolment_Number} =" + aoDictParameters["Enrolment_Number"] + " AND  usp_LeavingCertificateForLFS.Academic_Year_Id} =" + aiAcademicYearId + " AND  usp_LeavingCertificate.PrintDate} = " + aoDictParameters["PrintDate"] + ") @";
                 else if (aiSchoolId == Constants.SchoolId.SSN.ToInt())
                 {
-                  
+
                     sRecordSelectionFormula = "(usp_LeavingCertificate_SSN.School_Id}=" + aiSchoolId + " AND  usp_LeavingCertificate_SSN.Enrolment_Number} =" + aoDictParameters["Enrolment_Number"] + " AND  usp_LeavingCertificate_SSN.PrintDate} = " + aoDictParameters["PrintDate"] + " AND usp_LeavingCertificate_SSN.DisplayInMarathi } =" + aoDictParameters["DisplayInMarathi"] + ") @";
                 }
                 else if (aiSchoolId == Constants.SchoolId.SPS.ToInt())
@@ -345,12 +352,12 @@ namespace MobileExportService.Service
                 else if (aiSchoolId == Constants.SchoolId.PIONEER.ToInt())
                 {
                     sRecordSelectionFormula = "(usp_LeavingCertificate_Pioneer.School_Id}=" + aiSchoolId + " AND  usp_LeavingCertificate_Pioneer.Enrolment_Number} =" + aoDictParameters["Enrolment_Number"] + " AND  usp_LeavingCertificate_Pioneer.PrintDate} = " + aoDictParameters["PrintDate"] + ") @";
-                }                
+                }
                 else
-                    sRecordSelectionFormula = "(usp_LeavingCertificate.School_Id}=" + aiSchoolId + " AND  usp_LeavingCertificate.Enrolment_Number} =" + aoDictParameters["Enrolment_Number"] + " AND  usp_LeavingCertificate.PrintDate} = " + aoDictParameters["PrintDate"] + ") @";                
+                    sRecordSelectionFormula = "(usp_LeavingCertificate.School_Id}=" + aiSchoolId + " AND  usp_LeavingCertificate.Enrolment_Number} =" + aoDictParameters["Enrolment_Number"] + " AND  usp_LeavingCertificate.PrintDate} = " + aoDictParameters["PrintDate"] + ") @";
             }
             return sRecordSelectionFormula;
-            
+
         }
 
         public string GetLessonPlanFileName(int aiSchoolId, int aiAcademicYearId, int aiUserId, string asStartDate, string asEndDate)
@@ -550,7 +557,7 @@ namespace MobileExportService.Service
                 return "1:Progress report is blocked.";
 
             oReportDisplay = GetReport(sDownloadPath, aiTermId, bIsFinalExamPublished);
-            
+
             oReportDisplay.IsServiceCall = true;
             oReportDisplay.BasePath = HostingEnvironment.ApplicationPhysicalPath;
             oReportDisplay.SchoolId = aiSchoolId;
@@ -558,7 +565,7 @@ namespace MobileExportService.Service
             oReportDisplay.SchoolName = string.Empty;
             oReportDisplay.TermId = aiTermId;
             oReportDisplay.DisplayReport();
-            return "0:"+sFileName;
+            return "0:" + sFileName;
         }
 
         public string GetFileNameForSNSChallan(int aiSchoolId, int aiAcademicYearId, int aiStandardId, int aiStandardDivisionId, int aiSchoolwiseStudentId, int aiFeeTypeId, string asPayableFor, int aiSelectedAcademicYearId)
@@ -579,7 +586,7 @@ namespace MobileExportService.Service
             return sFileName;
         }
 
-        public string GetCautionMoneyReceiptFileName(int aiSchoolId,int aiAcademicYearId, int aiSchoolwiseStudentId)
+        public string GetCautionMoneyReceiptFileName(int aiSchoolId, int aiAcademicYearId, int aiSchoolwiseStudentId)
         {
             string sFilterStr = "(usp_GetCautionMoneyReciept.SchoolId}=" + aiSchoolId + "AND usp_GetPODetailsForReport.StudentId}=" + aiSchoolwiseStudentId + "AND usp_GetPODetailsForReport.IsReturnMode}=" + 0 + ")@";
 
@@ -625,7 +632,7 @@ namespace MobileExportService.Service
         {
             ReportDisplay oReportDisplay = null;
             if (miSchoolId == Constants.SchoolId.PPSH.ToInt())
-            {              
+            {
                 bool IsFinalExamPublished = true;
 
                 if (aiTermId == 1)
@@ -652,6 +659,8 @@ namespace MobileExportService.Service
                 oReportDisplay = new ReportDisplay(Constants.ExportReports.StudentwiseProgressReportPKIS, GetFinalProgressReportFilterString(false, false), ExportFormatType.PortableDocFormat, sDownloadPath, false);
             else if (miSchoolId == Constants.SchoolId.SVP.ToInt())
                 oReportDisplay = new ReportDisplay(Constants.ExportReports.StudentwiseProgressReportSVP, GetFinalProgressReportFilterString(false, false), ExportFormatType.PortableDocFormat, sDownloadPath, false);
+            else if (miSchoolId == Constants.SchoolId.PPSN.ToInt())
+                oReportDisplay = new ReportDisplay(Constants.ExportReports.HPCReportForPPSN, GetFinalProgressReportFilterString(false, false), ExportFormatType.PortableDocFormat, sDownloadPath, false);
             else if (miSchoolId == Constants.SchoolId.PPS.ToInt())
             {
                 if (msStandardName == "Nursery" || msStandardName == "Junior KG" || msStandardName == "Senior KG")
@@ -665,12 +674,12 @@ namespace MobileExportService.Service
                         if (miAcademicYearId <= 52)
                         {
                             string sFilterStr = "(usp_GetPreliminaryExaminationProgressReport.School_Id}=" + miSchoolId + "AND usp_GetPreliminaryExaminationProgressReport.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetPreliminaryExaminationProgressReport.Standard_Id}=" + miStandardId + " AND usp_GetPreliminaryExaminationProgressReport.Division_Id}=" + miStdDivId + "AND usp_GetPreliminaryExaminationProgressReport.StudentId}=" + miStudentId + "AND usp_GetPreliminaryExaminationProgressReport.IsFromReportScreen}=0 AND usp_GetPreliminaryExaminationProgressReport.Note}=" + string.Empty + ") @";
-                            oReportDisplay = new ReportDisplay(Constants.ExportReports.PrelimReport, sFilterStr, ExportFormatType.PortableDocFormat, sDownloadPath, false);                            
+                            oReportDisplay = new ReportDisplay(Constants.ExportReports.PrelimReport, sFilterStr, ExportFormatType.PortableDocFormat, sDownloadPath, false);
                         }
                         else
                         {
                             string sFilterStr = "(usp_GetPrelimProgressReportForPP.School_Id}=" + miSchoolId + "AND usp_GetPrelimProgressReportForPP.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetPrelimProgressReportForPP.Standard_Id}=" + miStandardId + " AND usp_GetPrelimProgressReportForPP.Division_Id}=" + miStdDivId + "AND usp_GetPrelimProgressReportForPP.StudentId}=" + miStudentId + "AND usp_GetPrelimProgressReportForPP.IsFromReportScreen}=0 AND usp_GetPrelimProgressReportForPP.Note}=" + string.Empty + ") @";
-                            oReportDisplay = new ReportDisplay(Constants.ExportReports.PrelimReportPP, sFilterStr, ExportFormatType.PortableDocFormat, sDownloadPath, false);                            
+                            oReportDisplay = new ReportDisplay(Constants.ExportReports.PrelimReportPP, sFilterStr, ExportFormatType.PortableDocFormat, sDownloadPath, false);
                         }
                         oReportDisplay.TermId = 2;
                     }
@@ -730,14 +739,14 @@ namespace MobileExportService.Service
                 sFilterString = "(usp_GetXseedProgressReport_PPSH.School_Id}=" + miSchoolId + "AND usp_GetXseedProgressReport_PPSH.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetXseedProgressReport_PPSH.YearwiseStudentId}=" + miStudentId + "AND usp_GetXseedProgressReport_PPSH.Standard_Id}=" + miStandardId + "AND usp_GetXseedProgressReport_PPSH.AssessmentId}=" + miAssessmentId + "AND usp_GetXseedProgressReport_PPSH.SchoolWise_Standard_Division_Id}=" + miStdDivId + ") @";
             else if (miSchoolId == Constants.SchoolId.PPS.ToInt())
                 sFilterString = "(Xseed.usp_GetXseedProgressReport.School_Id}=" + miSchoolId + "AND Xseed.usp_GetXseedProgressReport.Academic_Year_Id}=" + miAcademicYearId + "AND Xseed.usp_GetXseedProgressReport.YearwiseStudentId}=" + miStudentId + "AND Xseed.usp_GetXseedProgressReport.Standard_Id}=" + miStandardId + "AND Xseed.usp_GetXseedProgressReport.SchoolWise_Standard_Division_Id}=" + miStdDivId + "AND Xseed.usp_GetXseedProgressReport.AssessmentId}=" + miAssessmentId + "AND Xseed.usp_GetXseedProgressReport.IsFromReportScreen}=0" + ") @";
-           
+
             return sFilterString;
         }
 
         private ReportDisplay DisplayPPSReport(bool IsFinalExamPublished, string sDownloadPath)
         {
             ReportDisplay oReportDisplay;
-          
+
             bool bIsGradingstandard = StandardMasterBL.IsGradingStandard(miSchoolId, miAcademicYearId, miStandardId);
 
             if (!bIsGradingstandard)
@@ -772,7 +781,7 @@ namespace MobileExportService.Service
                             oReportDisplay.FileName = "StudentFinalProgressReportGrading2026.rpt";
                         }
                     }
-                  else  if (this.miAcademicYearId >= I_PPS_2022_23)
+                    else if (this.miAcademicYearId >= I_PPS_2022_23)
                     {
                         if (this.miAcademicYearId >= I_PPS_2023_24 && this.msStandardName == "5")
                             oReportDisplay.FileName = "StudentFinalProgressReportGradingFor5th_2024.rpt";
@@ -861,13 +870,13 @@ namespace MobileExportService.Service
 
             if (miAcademicYearId >= 15 && (msStandardName == "6" || msStandardName == "7" || msStandardName == "8"))
                 sFilterStr = "(usp_GetDetailsForHolisticReportFor6To8PPSHStd.School_Id}=" + miSchoolId + "AND usp_GetDetailsForHolisticReportFor6To8PPSHStd.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetDetailsForHolisticReportFor6To8PPSHStd.Standard_Id}=" + miStandardId + "AND usp_GetDetailsForHolisticReportFor6To8PPSHStd.Division_Id}=" + miStdDivId + "AND usp_GetDetailsForHolisticReportFor6To8PPSHStd.Student_Id}=" + miStudentId + "AND usp_GetDetailsForHolisticReportFor6To8PPSHStd.Term_Id}=1" + "AND usp_GetDetailsForHolisticReportFor6To8PPSHStd.IsFromReportScreen}=0) @";
-               else if  (msStandardName == "6" || msStandardName == "7" || msStandardName == "8")
+            else if (msStandardName == "6" || msStandardName == "7" || msStandardName == "8")
                 sFilterStr = "(usp_GetStudentwiseProgressReportDetailsFor6to8_PPSH.School_Id}=" + miSchoolId + "AND usp_GetStudentwiseProgressReportDetailsFor6to8_PPSH.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetStudentwiseProgressReportDetailsFor6to8_PPSH.StudentId}=" + miStudentId + "AND usp_GetStudentwiseProgressReportDetailsFor6to8_PPSH.Standard_Id}=" + miStandardId + "AND usp_GetStudentwiseProgressReportDetailsFor6to8_PPSH.Term_Id}=1AND usp_GetStudentwiseProgressReportDetailsFor6to8_PPSH.IsFromStudnetLogin}=1AND usp_GetStudentwiseProgressReportDetailsFor6to8_PPSH.Division_Id}=" + miStdDivId + ") @";
             else if (msStandardName == "9")
                 sFilterStr = "(usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.School_Id}=" + miSchoolId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.StudentId}=" + miStudentId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.IsFromStudentLogin}=1AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.Standard_Id}=" + miStandardId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.Division_Id}=" + miStdDivId + ") @";
             else if (msStandardName == "1" || msStandardName == "2" || msStandardName == "3" || msStandardName == "4" || msStandardName == "5")
                 sFilterStr = "(usp_GetStudentObservationDetailsForReport_PPSH.School_Id}=" + miSchoolId + "AND usp_GetStudentObservationDetailsForReport_PPSH.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetStudentObservationDetailsForReport_PPSH.StudentId}=" + miStudentId + "AND usp_GetStudentObservationDetailsForReport_PPSH.Standard_Id}=" + miStandardId + "AND usp_GetStudentObservationDetailsForReport_PPSH.Term_Id}=" + aiTermId + "AND usp_GetStudentObservationDetailsForReport_PPSH.IsFromStudentLogin}=1AND usp_GetStudentObservationDetailsForReport_PPSH.Division_Id}=" + miStdDivId + ") @";
-                        
+
             return sFilterStr;
         }
 
@@ -875,7 +884,7 @@ namespace MobileExportService.Service
         private string GetFinalProgressReportFilterString(bool bIsGradeingReport, bool bIsFinalExamPublished)
         {
             string sFilterStr = string.Empty;
-          
+
             if (miSchoolId == Constants.SchoolId.PPSH.ToInt())
             {
                 SchoolWiseStanderedDivisionTestMasterBL oSWStdDivTestMasterBL = new SchoolWiseStanderedDivisionTestMasterBL();
@@ -888,9 +897,10 @@ namespace MobileExportService.Service
                     sFilterStr = "(usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.School_Id}=" + miSchoolId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.StudentId}=" + miStudentId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.IsFromStudentLogin}=1AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.Standard_Id}=" + miStandardId + "AND usp_GetStudentwiseProgressReportDetailsFor9th_PPSH.Division_Id}=" + miStdDivId + ") @";
                 else if (msStandardName == "1" || msStandardName == "2" || msStandardName == "3" || msStandardName == "4" || msStandardName == "5")
                     sFilterStr = "(usp_GetStudentObservationDetailsForReport_PPSH.School_Id}=" + miSchoolId + "AND usp_GetStudentObservationDetailsForReport_PPSH.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetStudentObservationDetailsForReport_PPSH.StudentId}=" + miStudentId + "AND usp_GetStudentObservationDetailsForReport_PPSH.Standard_Id}=" + miStandardId + "AND usp_GetStudentObservationDetailsForReport_PPSH.Term_Id}=" + iTermId + "AND usp_GetStudentObservationDetailsForReport_PPSH.IsFromStudentLogin}=1AND usp_GetStudentObservationDetailsForReport_PPSH.Division_Id}=" + miStdDivId + ") @";
-            }           
+
+            }
             else if (miSchoolId == Constants.SchoolId.PPS.ToInt())
-            {            
+            {
                 if (!bIsGradeingReport)
                 {
                     if (bIsFinalExamPublished)
@@ -918,8 +928,11 @@ namespace MobileExportService.Service
 
             }
             else if (miSchoolId == Constants.SchoolId.NPS.ToInt())
-                sFilterStr = "(usp_StudentwiseProgressReportForNPS.School_Id}=" + miSchoolId + "AND usp_StudentwiseProgressReportForNPS.Academic_Year_Id}=" + miAcademicYearId + "AND usp_StudentwiseProgressReportForNPS.StudentId}=" + miStudentId + "AND usp_StudentwiseProgressReportForNPS.Standard_Id}=" + miStandardId + " AND usp_StudentwiseProgressReportForNPS.Division_Id}=" + miStdDivId + "AND usp_StudentwiseProgressReportForNPS.Term_Id}=" + Constants.I_TWO + "AND usp_StudentwiseProgressReportForNPS.Note}=" + string.Empty + ") @";            
+                sFilterStr = "(usp_StudentwiseProgressReportForNPS.School_Id}=" + miSchoolId + "AND usp_StudentwiseProgressReportForNPS.Academic_Year_Id}=" + miAcademicYearId + "AND usp_StudentwiseProgressReportForNPS.StudentId}=" + miStudentId + "AND usp_StudentwiseProgressReportForNPS.Standard_Id}=" + miStandardId + " AND usp_StudentwiseProgressReportForNPS.Division_Id}=" + miStdDivId + "AND usp_StudentwiseProgressReportForNPS.Term_Id}=" + Constants.I_TWO + "AND usp_StudentwiseProgressReportForNPS.Note}=" + string.Empty + ") @";
+            else if (miSchoolId == Constants.SchoolId.PPSN.ToInt())
+                sFilterStr = "(usp_GetDetailsForHolisticReportPPSN.School_Id}=" + miSchoolId + "AND usp_GetDetailsForHolisticReportPPSN.Academic_Year_Id}=" + miAcademicYearId + "AND usp_GetDetailsForHolisticReportPPSN.Standard_Id}=" + miStandardId + " AND usp_GetDetailsForHolisticReportPPSN.Division_Id}=" + miStdDivId + "AND usp_GetDetailsForHolisticReportPPSN.Student_Id}=" + miStudentId + "AND usp_GetDetailsForHolisticReportPPSN.Term_Id}=" + Constants.I_TWO + "AND usp_GetGradingSystemProgressReport.IsFromReportScreen}=0" + ") @";
             return sFilterStr;
+
         }
 
         /// <summary>
@@ -1186,52 +1199,30 @@ namespace MobileExportService.Service
         }
 
         /// <summary>
-        /// Determines the report category based on ExportReports enum and SchoolId.
-        /// Category 1: Standard Crystal Report (parameter-based) - DEFAULT for any report not listed below.
-        /// Category 2: Crystal Report with DataSet (BL method provides data).
-        /// Category 3: SpreadsheetDocument / Excel export (non-Crystal Report).
+        /// Determines the report category.
+        /// DataSet: reports listed in <see cref="DatasetBasedReports"/> (BL method provides data).
+        /// Standard: default for any other report (fully generic, no code change needed for new reports).
         /// </summary>
-        private int GetReportCategory(int aiReportId, int aiSchoolId)
+        private static ReportCategory GetReportCategory(int aiReportId)
         {
-            // Category 2: DataSet-based Crystal Reports
-            // Add new DataSet reports here as needed.
-
-            List<int> lstDatasetBasedReports = new List<int> { 82, 88, 137, 138, 99, 273, 90, 120, 122, 132, 281, 277, 312, 321, 322, 327, 331, 333 };
-            if (lstDatasetBasedReports.Contains(aiReportId))
-                return 2;
-
-            // Category 3: SpreadsheetDocument / Excel export (non-Crystal Report)
-            // Add new Excel-export reports here as needed.
-            List<int> lstDirectExportReports = new List<int> { };
-            if (lstDirectExportReports.Contains(aiReportId))
-                return 3;
-
-            // Default: Category 1 - Standard Crystal Report (fully generic, no code change needed for new reports)
-            return 1;
+            return Enum.IsDefined(typeof(DatasetBasedReports), aiReportId) ? ReportCategory.DataSet : ReportCategory.Standard;
         }
 
         /// <summary>
-        /// Returns the appropriate DataSet for Category 2 (DataSet-based) reports.
+        /// Returns the appropriate DataSet for DataSet-based reports.
         /// </summary>
         private DataSet GetReportDataSet(int aiReportId, int aiSchoolId, int aiAcademicYearId, List<ParameterPair> aoParameterPairs)
         {
-            var aoDictParameters = aoParameterPairs != null
-                ? aoParameterPairs.ToDictionary(p => p.Name, p => p.Value)
-                : new Dictionary<string, string>();
+            int iStandardId = GetParameterIntValue(aoParameterPairs, "Standard_Id");
+            int iDivisionId = GetParameterIntValue(aoParameterPairs, "Division_Id");
+            int iStudentId = GetParameterIntValue(aoParameterPairs, ContainsParameter(aoParameterPairs, "StudentId") ? "StudentId" : "Student_Id");
+            int iTermId = GetParameterIntValue(aoParameterPairs, "Term_Id");
+            int iTestId = GetParameterIntValue(aoParameterPairs, "TestId");
+            int iIsFromReportScreen = GetParameterIntValue(aoParameterPairs, "IsFromReportScreen");
 
-            int iStandardId = aoDictParameters.ContainsKey("Standard_Id") ? aoDictParameters["Standard_Id"].ToInt() : 0;
-            int iDivisionId = aoDictParameters.ContainsKey("Division_Id") ? aoDictParameters["Division_Id"].ToInt() : 0;
-            
-            int iStudentId = 0;
-            if (aoDictParameters.ContainsKey("StudentId"))
-                iStudentId = aoDictParameters["StudentId"].ToInt();
-            else if (aoDictParameters.ContainsKey("Student_Id"))
-                iStudentId = aoDictParameters["Student_Id"].ToInt();
-
-            int iTermId = aoDictParameters.ContainsKey("Term_Id") ? aoDictParameters["Term_Id"].ToInt() : 0;
-            int iTestId = aoDictParameters.ContainsKey("TestId") ? aoDictParameters["TestId"].ToInt() : 0;
-            string sNote = aoDictParameters.ContainsKey("Note") ? aoDictParameters["Note"] : string.Empty;
-            int iIsFromReportScreen = aoDictParameters.ContainsKey("IsFromReportScreen") ? aoDictParameters["IsFromReportScreen"].ToInt() : 0;
+            // Note is passed as it is (not trimmed).
+            ParameterPair oNotePair = aoParameterPairs.FirstOrDefault(pp => pp.Name == "Note");
+            string sNote = oNotePair == null || oNotePair.Value == null ? string.Empty : oNotePair.Value;
 
             DatasetBasedReports oReport = (DatasetBasedReports)aiReportId;
 
@@ -1304,174 +1295,1564 @@ namespace MobileExportService.Service
         }
 
         /// <summary>
-        /// Generates Excel report in memory for Category 3 (SpreadsheetDocument-based) reports.
-        /// Add new Excel reports to the switch as needed.
-        /// </summary>
-        private byte[] GenerateExcelReport(int aiReportId, int aiSchoolId, int aiAcademicYearId, int aiLoginUserId, List<ParameterPair> aoParameterPairs)
-        {
-            // TODO: Implement specific Excel generation methods per report.
-            // Each case should generate the Excel in a MemoryStream and return byte[].
-            // Example:
-            // case Constants.ExportReports.ExportStudentMonthlyDetails:
-            //     return GenerateStudentMonthlyDetailsExcel(aiSchoolId, aiAcademicYearId, aoParameterPairs);
-
-            DirectExportToExcel oReport = (DirectExportToExcel)aiReportId;
-
-            switch (oReport)
-            {
-                case DirectExportToExcel.SchoolDataReport:
-                    // Phase 2: Implement actual SpreadsheetDocument generation.
-                    // For now, return null to indicate not implemented.
-                    return null;
-
-                default:
-                    return null;
-            }
-        }
-
-        /// <summary>
         /// Main generic report generation method.
-        /// Handles all 3 categories: Standard CR, DataSet CR, and SpreadsheetDocument Excel.
+        /// Handles 2 categories: Standard Crystal Report and Crystal Report with DataSet.
         /// </summary>
         public ReportResult GenerateReport(int aiSchoolId, int aiAcademicYearId, int aiLoginUserId, int aiReportId, List<ParameterPair> aoParameterPairs, int aiExportFormatType)
         {
-            ReportResult oResult = new ReportResult();
-
             try
             {
                 if (aoParameterPairs == null || aoParameterPairs.Count == 0)
-                {
-                    oResult.Success = false;
-                    oResult.ErrorMessage = "Parameter list is blank.";
-                    return oResult;
-                }
+                    return Fail("Parameter list is blank.");
 
-                AddDefaultParameters(aiSchoolId, aiAcademicYearId, aoParameterPairs, aiReportId);
+                AddDefaultParameters(aiSchoolId, aiAcademicYearId, aoParameterPairs, aiReportId, aiLoginUserId, aiExportFormatType);
 
-                // Determine export format
-                ExportFormatType oExportFormatType = ExportFormatType.PortableDocFormat;
-                if (aiExportFormatType != 0)
-                    oExportFormatType = (ExportFormatType)aiExportFormatType;
+                ExportFormatType oExportFormatType = ResolveExportFormat(aiReportId, aiExportFormatType);
 
-                // Determine file extension and content type
-                string sExtension = ".pdf";
-                string sContentType = "application/pdf";
-                if (oExportFormatType == ExportFormatType.Excel)
-                {
-                    sExtension = ".xls";
-                    sContentType = "application/vnd.ms-excel";
-                }
-                else if (oExportFormatType == ExportFormatType.RichText)
-                {
-                    sExtension = ".doc";
-                    sContentType = "application/msword";
-                }
+                string sReportFilePath = ReportsBL.GetReportFilePath(aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
+                if (string.IsNullOrEmpty(sReportFilePath))
+                    return Fail("Report file path not found in database.");
 
-                // Determine report category
-                int iReportCategory = GetReportCategory(aiReportId, aiSchoolId);
-                byte[] reportBytes = null;
+                string sError;
+                byte[] reportBytes = GetReportCategory(aiReportId) == ReportCategory.DataSet
+                    ? ExportDataSetReport(sReportFilePath, aoParameterPairs, oExportFormatType, aiSchoolId, aiAcademicYearId, aiReportId, out sError)
+                    : ExportStandardReport(sReportFilePath, aoParameterPairs, oExportFormatType, aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId, out sError);
 
-                if (iReportCategory == 1)
-                {
-                    // Category 1: Standard Crystal Report - fully generic
-                    string sReportFilePath = ReportsBL.GetReportFilePath(aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
-
-                    if (string.IsNullOrEmpty(sReportFilePath))
-                    {
-                        oResult.Success = false;
-                        oResult.ErrorMessage = "Report file path not found in database.";
-                        return oResult;
-                    }
-
-                    ReportDisplay oReportDisplay = new ReportDisplay();
-                    oReportDisplay.IsServiceCall = true;
-                    oReportDisplay.BasePath = HostingEnvironment.ApplicationPhysicalPath;
-                    oReportDisplay.SchoolId = aiSchoolId;
-                    oReportDisplay.AcademicYearId = aiAcademicYearId;
-
-                    reportBytes = oReportDisplay.ExportReportToStream(sReportFilePath, aoParameterPairs, oExportFormatType);
-                }
-                else if (iReportCategory == 2)
-                {
-                    // Category 2: Crystal Report with DataSet
-                    string sReportFilePath = ReportsBL.GetReportFilePath(aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
-
-                    if (string.IsNullOrEmpty(sReportFilePath))
-                    {
-                        oResult.Success = false;
-                        oResult.ErrorMessage = "Report file path not found in database.";
-                        return oResult;
-                    }
-
-                    DataSet oDataSet = GetReportDataSet(aiReportId, aiSchoolId, aiAcademicYearId, aoParameterPairs);
-
-                    if (oDataSet == null)
-                    {
-                        oResult.Success = false;
-                        oResult.ErrorMessage = "Failed to retrieve report data.";
-                        return oResult;
-                    }
-
-                    ReportDisplay oReportDisplay = new ReportDisplay();
-                    oReportDisplay.IsServiceCall = true;
-                    oReportDisplay.BasePath = HostingEnvironment.ApplicationPhysicalPath;
-                    oReportDisplay.SchoolId = aiSchoolId;
-                    oReportDisplay.AcademicYearId = aiAcademicYearId;
-
-                    reportBytes = oReportDisplay.ExportDataSetReportToStream(sReportFilePath, oDataSet, oExportFormatType);
-                }
-                else if (iReportCategory == 3)
-                {
-                    // Category 3: SpreadsheetDocument Excel export
-                    sExtension = ".xlsx";
-                    sContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-                    reportBytes = GenerateExcelReport(aiReportId, aiSchoolId, aiAcademicYearId, aiLoginUserId, aoParameterPairs);
-                }
+                if (!string.IsNullOrEmpty(sError))
+                    return Fail(sError);
 
                 if (reportBytes == null || reportBytes.Length == 0)
+                    return Fail("Failed to generate report.");
+
+                return new ReportResult
                 {
-                    oResult.Success = false;
-                    oResult.ErrorMessage = "Failed to generate report.";
-                    return oResult;
+                    Success = true,
+                    FileContent = Convert.ToBase64String(reportBytes),
+                    FileName = Guid.NewGuid() + GetFileExtension(oExportFormatType),
+                    ContentType = GetContentType(oExportFormatType),
+                    ErrorMessage = string.Empty
+                };
+            }
+            catch (InvalidReportParameterException ex)
+            {
+                // The message of this exception is written by this service, so it is safe to return.
+                return Fail(ex.Message);
+            }
+            catch (Exception)
+            {
+                return Fail(S_GENERIC_ERROR);
+            }
+        }
+
+        private static ReportResult Fail(string asErrorMessage)
+        {
+            return new ReportResult { Success = false, ErrorMessage = asErrorMessage };
+        }
+
+        private static ExportFormatType ResolveExportFormat(int aiReportId, int aiExportFormatType)
+        {
+            if (aiReportId == (int)BasicRPTBasedReports.AnnualConsolidated || aiExportFormatType == 0)
+                return ExportFormatType.PortableDocFormat;
+
+            if (!Enum.IsDefined(typeof(ExportFormatType), aiExportFormatType))
+                throw new InvalidReportParameterException("Invalid export format.");
+
+            return (ExportFormatType)aiExportFormatType;
+        }
+
+        private static string GetFileExtension(ExportFormatType aoExportFormatType)
+        {
+            switch (aoExportFormatType)
+            {
+                case ExportFormatType.Excel: return ".xls";
+                case ExportFormatType.RichText: return ".doc";
+                default: return ".pdf";
+            }
+        }
+
+        private static string GetContentType(ExportFormatType aoExportFormatType)
+        {
+            switch (aoExportFormatType)
+            {
+                case ExportFormatType.Excel: return "application/vnd.ms-excel";
+                case ExportFormatType.RichText: return "application/msword";
+                default: return "application/pdf";
+            }
+        }
+
+        private static ReportDisplay CreateReportDisplay(int aiSchoolId, int aiAcademicYearId)
+        {
+            return new ReportDisplay
+            {
+                IsServiceCall = true,
+                BasePath = HostingEnvironment.ApplicationPhysicalPath,
+                SchoolId = aiSchoolId,
+                AcademicYearId = aiAcademicYearId
+            };
+        }
+
+        /// <summary>
+        /// Category 1: Standard Crystal Report (parameter / record selection formula based).
+        /// </summary>
+        private byte[] ExportStandardReport(string asReportFilePath, List<ParameterPair> aoParameterPairs, ExportFormatType aoExportFormatType, int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId, out string asError)
+        {
+            asError = string.Empty;
+           RemoveZeroValueParameters(aoParameterPairs, aiReportId);
+           ReportDisplay oReportDisplay = CreateReportDisplay(aiSchoolId, aiAcademicYearId);
+            oReportDisplay.RecordSelectionFormula = GetSelectionFormula(aoParameterPairs, aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
+
+            string sReportFilePath = HandleMultipleReportFileCondition(asReportFilePath, aoParameterPairs, aoExportFormatType, aiSchoolId, aiAcademicYearId, aiReportId);
+
+            if (!CheckIsRecordExists(aoParameterPairs, aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId, oReportDisplay.RecordSelectionFormula))
+            {
+                asError = "No record Found";
+                return null;
+            }
+
+            return oReportDisplay.ExportReportToStream(sReportFilePath, aoParameterPairs, aoExportFormatType);
+        }
+
+        /// <summary>
+        /// Category 2: Crystal Report with DataSet (BL method provides the data).
+        /// </summary>
+        private byte[] ExportDataSetReport(string asReportFilePath, List<ParameterPair> aoParameterPairs, ExportFormatType aoExportFormatType, int aiSchoolId, int aiAcademicYearId, int aiReportId, out string asError)
+        {
+            asError = string.Empty;
+
+            DataSet oDataSet = GetReportDataSet(aiReportId, aiSchoolId, aiAcademicYearId, aoParameterPairs);
+            if (oDataSet == null)
+            {
+                asError = "Failed to retrieve report data.";
+                return null;
+            }
+
+            string sReportFilePath = HandleMultipleReportFileCondition(asReportFilePath, aoParameterPairs, aoExportFormatType, aiSchoolId, aiAcademicYearId, aiReportId);
+
+            return CreateReportDisplay(aiSchoolId, aiAcademicYearId).ExportDataSetReportToStream(sReportFilePath, oDataSet, aoExportFormatType);
+        }
+
+        // Reports for which web page (SchoolReportUI.aspx.cs btnDisplayReport_Click) skips IsReportEmpty.
+        private static readonly HashSet<BasicRPTBasedReports> ReportsSkippingRecordExistCheck = new HashSet<BasicRPTBasedReports>
+        {
+            BasicRPTBasedReports.StudentFinalResultSS,
+            BasicRPTBasedReports.BonafideCertificate,
+            BasicRPTBasedReports.DatewiseFeeCollection,
+            BasicRPTBasedReports.BonafideCertificatePPSH,
+            BasicRPTBasedReports.BankChallanReport,
+            BasicRPTBasedReports.MarkEntryFormReport,
+            BasicRPTBasedReports.StudentExamResultMVPS9,
+            BasicRPTBasedReports.UserLoginDetails,
+            BasicRPTBasedReports.PrelimResultSheet,
+            BasicRPTBasedReports.StudentFinalResultPPSHOld,
+            BasicRPTBasedReports.FinalProgressCard9thStandard,
+            BasicRPTBasedReports.FinalProgressCard1112thStandard,
+            BasicRPTBasedReports.AnnualConsolidated,
+            BasicRPTBasedReports.StudentDocumentSubmitStatusDetails,
+            BasicRPTBasedReports.MonthlyFeeCollectionDetails,
+            BasicRPTBasedReports.StudentFeeReport,
+            BasicRPTBasedReports.StudentNewAdmissionDetailsExport,
+            BasicRPTBasedReports.LeavingCertificate10thNPS,
+            BasicRPTBasedReports.StudentObservationReport,
+            BasicRPTBasedReports.StudentFinalResultForPPSN,
+            BasicRPTBasedReports.TransportNotifications,
+            BasicRPTBasedReports.InauguralCertificate,
+            BasicRPTBasedReports.PendingFeeStatementForAllAcademicsPPSN,
+            BasicRPTBasedReports.EmploymentConfirmationLetter,
+            BasicRPTBasedReports.EmploymentConfirmationLetterInDetails,
+            BasicRPTBasedReports.ParentOccupationDetails,
+            BasicRPTBasedReports.StudentFinalProgressReportMNS,
+            BasicRPTBasedReports.StudentBonafideCertificateVPMCPS,
+            BasicRPTBasedReports.StudentFeeConsolidatedDetails,
+            BasicRPTBasedReports.FeeReconciliationReportPPSH,
+            BasicRPTBasedReports.ExportFeeDetailsSNS,
+            BasicRPTBasedReports.TermProgressCardPrimary,
+            BasicRPTBasedReports.ExportStudentMonthlyStatus,
+            BasicRPTBasedReports.ExportStudentsReceiptsDetails,
+            BasicRPTBasedReports.CAReconsolidationDetails,
+            BasicRPTBasedReports.HalfYearlyReport,
+            BasicRPTBasedReports.FuelandMaintenanceExpenses,
+            BasicRPTBasedReports.StudentExamResultPPSN,
+            BasicRPTBasedReports.MusterReport,
+            BasicRPTBasedReports.BonafideCertificateSS,
+            BasicRPTBasedReports.BonafideCertificateJOS,
+            BasicRPTBasedReports.BonafideCertificateTBS,
+            BasicRPTBasedReports.DynamicPendingFeeReport,
+            BasicRPTBasedReports.UserPayrollDetails,
+            BasicRPTBasedReports.UserPayrollSalaryDetails,
+            BasicRPTBasedReports.StudentFeeDetails,
+            BasicRPTBasedReports.TestConsolidatedReport,
+            BasicRPTBasedReports.TestTypeExamResult,
+            BasicRPTBasedReports.StudentYearwisePendingFeeCountDetails,
+            BasicRPTBasedReports.LeaveApprovalDetails
+        };
+
+        private static readonly HashSet<DatasetBasedReports> DatasetReportsSkippingRecordExistCheck = new HashSet<DatasetBasedReports>
+        {
+            DatasetBasedReports.ExamResult,
+            DatasetBasedReports.StudentFinalResult,
+            DatasetBasedReports.StudentFinalResultPPSN,
+            DatasetBasedReports.StudentFinalResultMCPS,
+            DatasetBasedReports.StudentTermwiseResult,
+            DatasetBasedReports.StudentTerm2Result,
+            DatasetBasedReports.ExamResultFBS,
+            DatasetBasedReports.ExamResultPPSN,
+            DatasetBasedReports.PrelimReportPP,
+            DatasetBasedReports.StudentTerm1ProgressReport,
+            DatasetBasedReports.HolisticFinalProgressCard,
+            DatasetBasedReports.HolisticReportFor1To3PPSH,
+            DatasetBasedReports.HolisticProgressReport6to7SNS,
+            DatasetBasedReports.HolisticReportFor6To8PPSH,
+            DatasetBasedReports.HolisticReportForPrePrimaryPioneer
+        };
+
+        private bool CheckIsRecordExists(List<ParameterPair> aoParameterPairs, int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId, string asRecordSelectionFormula)
+        {
+            if (ReportsSkippingRecordExistCheck.Contains((BasicRPTBasedReports)aiReportId)
+                || DatasetReportsSkippingRecordExistCheck.Contains((DatasetBasedReports)aiReportId))
+                return true;
+
+            List<ParameterPair> oFilteredParameterPairs = aoParameterPairs.Where(pp => !mlstBasicParams.Contains(pp.Name)).ToList();
+                        
+            if (aiReportId == BasicRPTBasedReports.IncomeTaxReconciliationStatement.ToInt())
+                oFilteredParameterPairs.RemoveAll(pp=>pp.Name == "TotalAmount");
+
+			oFilteredParameterPairs = oFilteredParameterPairs.Select(pp => new ParameterPair { Name = pp.Name.Replace("@", string.Empty), Value = pp.Value }).ToList();
+
+            if (aiReportId == BasicRPTBasedReports.DatewisePostDatedCheque.ToInt())
+                asRecordSelectionFormula = asRecordSelectionFormula.Replace("#", "'");
+
+            return ReportsBL.CheckIsRecordExists(oFilteredParameterPairs, aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId, asRecordSelectionFormula);
+        }
+
+        private static readonly HashSet<BasicRPTBasedReports> ViewBasedReports = new HashSet<BasicRPTBasedReports>
+        {
+            BasicRPTBasedReports.ClasswiseExamConfiguration,
+            BasicRPTBasedReports.ClasswiseSubjects,
+            BasicRPTBasedReports.StandardwiseSubjects,
+            BasicRPTBasedReports.ClasswiseStudentsList,
+            BasicRPTBasedReports.CLassTeacherList,
+            BasicRPTBasedReports.ClasswiseSubjectTeacher,
+            BasicRPTBasedReports.StandardwiseDetailFeeCollection,
+            BasicRPTBasedReports.DatewisePostDatedCheque,
+            BasicRPTBasedReports.ClasswisePostDatedChequeDetails
+        };
+
+        // Letters, digits, space and - . : / , only. Keeps client values from adding formula text.
+        private static readonly Regex SafeValueRegex = new Regex(@"^[\w\s\-\.:/,]*$", RegexOptions.Compiled);
+        private static readonly Regex SafeNameRegex = new Regex(@"^\w+$", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Builds the record selection formula for the view based reports. Other reports use no formula.
+        /// The parameters are also changed here: only the basic parameters (and the empty Filter / Year) remain.
+        /// </summary>
+        private string GetSelectionFormula(List<ParameterPair> aoParameterPairs, int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId)
+        {
+            BasicRPTBasedReports oReport = (BasicRPTBasedReports)aiReportId;
+            if (!ViewBasedReports.Contains(oReport))
+                return string.Empty;
+
+            RemoveZeroValueParameters(aoParameterPairs, aiReportId);
+
+            string sViewName = ReportsBL.GetUsedVwOrUSPName(aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
+            string sRecordSelectionFormula = BuildViewFormula(aoParameterPairs, sViewName, oReport);
+
+            AdjustViewReportParameters(aoParameterPairs, oReport);
+            return sRecordSelectionFormula;
+        }
+
+        private void RemoveZeroValueParameters(List<ParameterPair> aoParameterPairs, int aiReportId)
+        {
+            BasicRPTBasedReports aeReport = (BasicRPTBasedReports)aiReportId;
+
+            if (aeReport == BasicRPTBasedReports.StandardwiseConcessionReport || aeReport == BasicRPTBasedReports.ClasswiseSubjectTeacher || aeReport == BasicRPTBasedReports.StandardwiseDetailFeeCollection || aeReport == BasicRPTBasedReports.ClasswisePostDatedChequeDetails || aeReport == BasicRPTBasedReports.StandardwiseFeeCollection || aeReport == BasicRPTBasedReports.StudentPayableDetails)
+                aoParameterPairs.RemoveAll(oPair => oPair.Value != null && oPair.Value.Trim() == "0");
+        }
+
+        private string BuildViewFormula(List<ParameterPair> aoParameterPairs, string asViewName, BasicRPTBasedReports aoReport)
+        {
+            IEnumerable<string> lstSubFormulas = aoParameterPairs
+                .Where(pp => !mlstBasicParams.Contains(pp.Name))
+                .Select(pp => BuildSubFormula(asViewName, pp, aoReport));
+
+            return string.Join(" AND ", lstSubFormulas.ToArray());
+        }
+
+        private static string BuildSubFormula(string asViewName, ParameterPair aoParameterPair, BasicRPTBasedReports aoReport)
+        {
+            if (aoParameterPair.Name == null || !SafeNameRegex.IsMatch(aoParameterPair.Name))
+                throw new InvalidReportParameterException("Invalid parameter name.");
+
+            string sValue = aoParameterPair.Value ?? string.Empty;
+            if (!SafeValueRegex.IsMatch(sValue))
+                throw new InvalidReportParameterException("Invalid parameter value.");
+
+            string sField;
+
+            if (aoReport == BasicRPTBasedReports.DatewisePostDatedCheque)
+            {
+                if (aoParameterPair.Name.ToUpper() == "CHEQUE_DATE")
+                    sField = "{" + asViewName + "." + aoParameterPair.Name + "}>=";
+                else if (aoParameterPair.Name.ToUpper() == "END_DATE")
+                    sField = "{" + asViewName + "." + aoParameterPair.Name + "}<=";
+                else
+                    sField = "{" + asViewName + "." + aoParameterPair.Name + "}=";
+
+                if ((aoParameterPair.Name.ToUpper() == "CHEQUE_DATE" || aoParameterPair.Name.ToUpper() == "END_DATE") && !sValue.Contains("'"))
+                    sValue = "#" + sValue + "#";
+            }
+            else
+                sField = "{" + asViewName + "." + aoParameterPair.Name + "}=";
+
+            // Comma separated values are matched with OR.
+            if (sValue.IndexOf(',') > 0)
+                return "(" + string.Join(" OR ", sValue.Split(',').Select(val => sField + val).ToArray()) + ")";
+
+            return sField + sValue;
+        }
+
+        private void AdjustViewReportParameters(List<ParameterPair> aoParameterPairs, BasicRPTBasedReports aeReport)
+        {
+            aoParameterPairs.RemoveAll(pp => !mlstBasicParams.Contains(pp.Name));
+
+            if (aeReport != BasicRPTBasedReports.ClasswiseExamConfiguration && aeReport != BasicRPTBasedReports.CLassTeacherList && aeReport != BasicRPTBasedReports.ClasswiseSubjectTeacher && aeReport != BasicRPTBasedReports.StandardwiseDetailFeeCollection && aeReport != BasicRPTBasedReports.DatewisePostDatedCheque && aeReport != BasicRPTBasedReports.ClasswisePostDatedChequeDetails)
+            {
+                SetParameter(aoParameterPairs, "Filter", string.Empty);
+                SetParameter(aoParameterPairs, "Year", string.Empty);
+            }
+        }
+
+        private string HandleMultipleReportFileCondition(string asReportFilePath, List<ParameterPair> aoParameterPairs, ExportFormatType aoExportFormatType, int aiSchoolId, int aiAcademicYearId, int aiReportId)
+        {
+            BasicRPTBasedReports aeReport = (BasicRPTBasedReports)aiReportId;
+            string sReportFilePath = asReportFilePath;
+
+            if (aeReport == BasicRPTBasedReports.SalarySheet)
+            {
+                ParameterPair oPageSize = aoParameterPairs.FirstOrDefault(pp => pp.Name == "PageSize");
+                if (oPageSize != null)
+                {
+                    string sPageSize = oPageSize.Value ?? string.Empty;
+                    if (!Regex.IsMatch(sPageSize, @"^[\w\-]*$"))
+                        throw new InvalidReportParameterException("Invalid page size.");
+
+                    sReportFilePath = ReplaceReportFileName(sReportFilePath, Path.GetFileNameWithoutExtension(sReportFilePath) + sPageSize + ".rpt");
                 }
-
-                oResult.Success = true;
-                oResult.FileContent = Convert.ToBase64String(reportBytes);
-                //oResult.FileName = aoExportReports.ToString() + "_" + GetDateFormat() + sExtension;
-                oResult.FileName = Guid.NewGuid() + sExtension;
-                oResult.ContentType = sContentType;
-                oResult.ErrorMessage = string.Empty;
             }
-            catch (Exception ex)
+            else
             {
-                oResult.Success = false;
-                oResult.ErrorMessage = "Error generating report: " + ex.Message;
+                // StandardName / TermName are not report parameters. The client sends the text selected on the
+                // report screen so that the RPT file can be decided, and they are removed before the report is loaded.
+                string sStandardName = GetParameterValue(aoParameterPairs, "StandardName");
+                string sTermName = GetParameterValue(aoParameterPairs, "TermName");
+                sReportFilePath = GetSwitchedReportFilePath(sReportFilePath, aoParameterPairs, aoExportFormatType, aiSchoolId, aiAcademicYearId, aeReport, sStandardName, sTermName);
             }
 
-            return oResult;
+            aoParameterPairs.RemoveAll(pp => pp.Name == "StandardName" || pp.Name == "TermName");
+            return sReportFilePath;
         }
 
-        private void AddDefaultParameters(int aiSchoolId,int aiAcademicYearId, List<ParameterPair> aoParameterPairs, int aiReportId)
+        /// <summary>
+        /// Replaces the file name of the report path (the folder is kept).
+        /// </summary>
+        private static string ReplaceReportFileName(string asReportFilePath, string asNewFileName)
         {
-            List<int> lstReportIds = new List<int> { 208, 261, 4, 202, 142, 275, 328, 329 };
-            if (!lstReportIds.Contains(aiReportId))
-            {
-                SchoolWiseAcademicYearMasterBL oSchoolAcademicYearBL = new SchoolWiseAcademicYearMasterBL();
-                DataTable oDTSchoolInfo = oSchoolAcademicYearBL.GetSchoolInfo(aiSchoolId, aiAcademicYearId);
-                string sAcademicYearName = "Year " + oDTSchoolInfo.Rows[Constants.I_ZERO]["Year"].ToString();
-                string sOrgName = oDTSchoolInfo.Rows[Constants.I_ZERO]["School_Orgn_Name"].ToString();
-                string sSchoolName = oDTSchoolInfo.Rows[Constants.I_ZERO]["School_Name"].ToString();
+            return Path.Combine(Path.GetDirectoryName(asReportFilePath), asNewFileName);
+        }
 
-                aoParameterPairs.Add(new ParameterPair { Name = "SchoolName", Value = sSchoolName });
-                aoParameterPairs.Add(new ParameterPair { Name = "Organisation Name", Value = sOrgName });
-                aoParameterPairs.Add(new ParameterPair { Name = "AcademicYear", Value = sAcademicYearName });
+        // Reports which only use another RPT file when the report is exported to Excel.
+        private static readonly Dictionary<BasicRPTBasedReports, string> ExcelReportFileNames = new Dictionary<BasicRPTBasedReports, string>
+        {
+            { BasicRPTBasedReports.AdditionalFeeTypePaymentDetails, "StudentPayableFeeTypeDetailsInExcel.rpt" },
+            { BasicRPTBasedReports.NetbankingReport, "NetBankingCollection_Excel.rpt" },
+            { BasicRPTBasedReports.StandardwiseConcessionReport, "Standardwise Fee Concession_Excel.rpt" },
+            { BasicRPTBasedReports.StaffAttendance, "StaffAttendanceReportInExcel.rpt" },
+            { BasicRPTBasedReports.FeeReconciliationReport, "FeeReconciliationReportInExcel.rpt" },
+            { BasicRPTBasedReports.TransportReadingAllocation, "TransportReadingAllocationDetailsInExcel.rpt" },
+            { BasicRPTBasedReports.UserRolewiseTravellerDetails, "UserRolewiseTransportDetailsInExcel.rpt" },
+            { BasicRPTBasedReports.StopwiseTransportDetails, "StopwiseTransportDetailsInExcel.rpt" }
+        };
+
+        private static readonly List<string> PrimaryStandardNames = new List<string> { "1", "2", "3", "4", "5" };
+
+        /// <summary>
+        /// RPT file changes done by DisplayReport of SchoolReportUI.aspx.cs.
+        /// DDLFormatType is mapped to the export format type, selected dropdown text to StandardName / TermName parameters.
+        /// </summary>
+        private string GetSwitchedReportFilePath(string asReportFilePath, List<ParameterPair> aoParameterPairs, ExportFormatType aoExportFormatType, int aiSchoolId, int aiAcademicYearId, BasicRPTBasedReports aeReport, string asStandardName, string asTermName)
+        {
+            bool bIsExcel = aoExportFormatType == ExportFormatType.Excel;
+            string sPath = asReportFilePath;
+            bool bIsStd9Or10 = asStandardName == "9" || asStandardName == "10";
+            bool bIsStd11Or12 = asStandardName.Contains("11 ") || asStandardName.Contains("12 ");
+
+            string sExcelFileName;
+            if (bIsExcel && ExcelReportFileNames.TryGetValue(aeReport, out sExcelFileName))
+                return ReplaceReportFileName(sPath, sExcelFileName);
+
+            switch (aeReport)
+            {
+                case BasicRPTBasedReports.StudentIdentityCards:
+                    if (aiSchoolId == Constants.SchoolId.MNS.ToInt() && GetParameterValue(aoParameterPairs, "IdCardFor") == Constants.S_TWO)
+                        sPath = ReplaceReportFileName(sPath, "ParentIdentityCardMNS.rpt");
+                    else if (aiSchoolId == Constants.SchoolId.PIONEER.ToInt() && aiAcademicYearId >= 2)
+                        sPath = ReplaceReportFileName(sPath, "StudentIdentityCardPioneer.rpt");
+                    break;
+
+                case BasicRPTBasedReports.StudentExamResultPPSN:
+                    if (aiSchoolId == Constants.SchoolId.SS.ToInt())
+                    {
+                        if (GetParameterValue(aoParameterPairs, "Term_Id") == Constants.S_TWO)
+                            sPath = ReplaceReportFileName(sPath, "StudentWiseFinalProgressReportCBSEForSS.rpt");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.HSP.ToInt())
+                    {
+                        string sReportName = ReportsBL.GetReportName(aiSchoolId, aiAcademicYearId, GetParameterIntValue(aoParameterPairs, "Standard_Id"), aeReport.ToInt(), GetParameterIntValue(aoParameterPairs, "Term_Id"));
+                        if (!string.IsNullOrEmpty(sReportName))
+                            sPath = ReplaceReportFileName(sPath, sReportName);
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.SVNP.ToInt() && bIsStd9Or10)
+                        sPath = ReplaceReportFileName(sPath, "StudentwiseProgressReportSVNP9.rpt");
+                    break;
+
+                case BasicRPTBasedReports.EmployeeDetails:
+                    if (bIsExcel)
+                        sPath = ReplaceReportFileName(sPath, aiSchoolId == Constants.SchoolId.PPSN.ToInt() ? "SchoolEmployeeDetailsInExcel - PPSN.rpt" : "SchoolEmployeeDetailsInExcel.rpt");
+                    break;
+
+                case BasicRPTBasedReports.InternalFee:
+                    if (bIsExcel)
+                        sPath = ReplaceReportFileName(sPath, aiSchoolId == Constants.SchoolId.PPSN.ToInt() ? "StudentInternalFeePaidInExcel_PPSN.rpt" : "StudentInternalFeePaidInExcel.rpt");
+                    break;
+
+                case BasicRPTBasedReports.CCEReport:
+                    if (aiSchoolId == Constants.SchoolId.PPS.ToInt())
+                    {
+                        if (aiAcademicYearId >= I_PPS_2022_23 && aiAcademicYearId <= I_PPS_2023_24)
+                            sPath = ReplaceReportFileName(sPath, "CCEReportPP_53.rpt");
+                        else if (aiAcademicYearId >= I_PPS_2024_25)
+                            sPath = ReplaceReportFileName(sPath, "CCEReportPP_55.rpt");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.ClasswiseStudentsList:
+                    if (bIsExcel)
+                    {
+                        if (aiSchoolId == Constants.SchoolId.PPS.ToInt())
+                            sPath = ReplaceReportFileName(sPath, "Classwise Students List -PPS- Excel.rpt");
+                        else if (aiSchoolId != Constants.SchoolId.SNS.ToInt() && aiSchoolId != Constants.SchoolId.MVPS.ToInt())
+                            sPath = ReplaceReportFileName(sPath, "Classwise Students List - Excel.rpt");
+                        else
+                            sPath = ReplaceReportFileName(sPath, "Classwise Students List - Excel - SNS.rpt");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.ResultSheet:
+                    if (aiSchoolId == Constants.SchoolId.SVP.ToInt())
+                    {
+                        int iSubjectCount = new SubjectwiseStandardExamScheduleBL().GetSubjectCount(aiSchoolId, aiAcademicYearId, GetParameterIntValue(aoParameterPairs, "Standard_Id"), GetParameterIntValue(aoParameterPairs, "Division_Id"), GetParameterIntValue(aoParameterPairs, "Test_Id"));
+                        string sNewPath = sPath.Replace(".rpt", string.Empty) + (iSubjectCount > 0 ? iSubjectCount.ToString() : string.Empty) + (bIsStd9Or10 ? "_1.rpt" : ".rpt");
+                        if (File.Exists(HostingEnvironment.ApplicationPhysicalPath + sNewPath))
+                            sPath = sNewPath;
+                    }
+                    break;
+
+                case BasicRPTBasedReports.TestwiseSubjectMarks:
+                    if (aiSchoolId == Constants.SchoolId.SVNP.ToInt() && bIsStd9Or10)
+                        sPath = ReplaceReportFileName(sPath, "TestwiseSubjectMarksSVNP9.rpt");
+                    break;
+
+                case BasicRPTBasedReports.AnnualConsolidatedUnitTestSVNP:
+                    // TermName carries the text selected in the 3rd parameter of the report screen.
+                    if (aiSchoolId == Constants.SchoolId.SVNP.ToInt() && asTermName == "Unit Test")
+                        sPath = ReplaceReportFileName(sPath, "AnnualConsolidationReportSVNP_UnitTest.rpt");
+                    break;
+
+                case BasicRPTBasedReports.StudentFinalResultForPPSN:
+                    if (aiAcademicYearId >= 10)
+                        sPath = ReplaceReportFileName(sPath, "StudentWiseFinalProgressReportCBSEForPPSN2023.rpt");
+                    break;
+
+                case BasicRPTBasedReports.StudentObservationReport:
+                    // The web page changes the file in 4 sequential blocks (SNS only); the final result is applied here.
+                    if (aiSchoolId == Constants.SchoolId.SNS.ToInt())
+                    {
+                        if (aiAcademicYearId >= 10)
+                            sPath = ReplaceReportFileName(sPath, "StudentwiseTermProgressReportSNS_1rdTO5th2024.rpt");
+                        else if (aiAcademicYearId >= 8)
+                            sPath = ReplaceReportFileName(sPath, "StudentwiseProgressReportSNS_3rdTO5th2024.rpt");
+                        else if (asStandardName == "5")
+                            sPath = ReplaceReportFileName(sPath, "StudentwiseProgressReportSNS_5th2023.rpt");
+                        else
+                            sPath = ReplaceReportFileName(sPath, "StudentwiseProgressReportSNS_3rdTO5th2023.rpt");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.StudentFinalProgressReportMNS:
+                    if (aiAcademicYearId >= 8 && aiSchoolId == Constants.SchoolId.MNS.ToInt() && asTermName == "Term-II")
+                    {
+                        if (asStandardName == "Play Group" || asStandardName == "Nursery" || asStandardName == "Junior KG" || asStandardName == "Senior KG")
+                            sPath = ReplaceReportFileName(sPath, "StudentwiseProgressReportMNS_PP2024.rpt");
+                        else
+                            sPath = ReplaceReportFileName(sPath, "StudentwiseProgressReportMNS2024.rpt");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.StudentFinalResultPPSHOld:
+                    if (aiSchoolId == Constants.SchoolId.DPIS.ToInt())
+                    {
+                        if (aiAcademicYearId >= 6)
+                            sPath = ReplaceReportFileName(sPath, "StudentWiseFinalProgressReportForDPIS2025.rpt");
+                        else if (aiAcademicYearId >= 5)
+                            sPath = ReplaceReportFileName(sPath, "StudentWiseFinalProgressReportForDPIS2024.rpt");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.MVPS.ToInt() && aiAcademicYearId >= 8 && (asStandardName == "5" || asStandardName == "8"))
+                        sPath = ReplaceReportFileName(sPath, "StudentWiseProgressReportMVPS_Final5and8.rpt");
+                    break;
+
+                case BasicRPTBasedReports.ExamResultSNS:
+                    if (aiSchoolId == Constants.SchoolId.SNS.ToInt())
+                    {
+                        if (bIsStd11Or12)
+                            sPath = ReplaceReportFileName(sPath, "Exam Result SNS.rpt");
+                        else if (asStandardName.Contains("9") || asStandardName.Contains("10"))
+                            sPath = ReplaceReportFileName(sPath, "ExamResult9thStd.rpt");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.ClasswiseExamPerformance:
+                    if (aoExportFormatType == ExportFormatType.PortableDocFormat)
+                        sPath = ReplaceReportFileName(sPath, "ClasswiseTestPerformanceGraph.rpt");
+                    break;
+
+                case BasicRPTBasedReports.AnnualConsolidatedSNS:
+                    if (bIsStd11Or12)
+                        sPath = ReplaceReportFileName(sPath, "AnnualConsolidationReportSNS11To12.rpt");
+                    break;
+
+                case BasicRPTBasedReports.ExamwiseMarkDetails:
+                    if (!PrimaryStandardNames.Contains(asStandardName))
+                        sPath = ReplaceReportFileName(sPath, "ExamwiseMarkDetails_6To12.rpt");
+                    break;
+            }
+
+            // Same report id as DatasetBasedReports.ExamResult.
+            if (aeReport.ToInt() == (int)DatasetBasedReports.ExamResult)
+                sPath = GetSwitchedExamResultFilePath(sPath, aiAcademicYearId);
+
+            return sPath;
+        }
+
+        private static string GetSwitchedExamResultFilePath(string asReportFilePath, int aiAcademicYearId)
+        {
+            string sReportName = Path.GetFileName(asReportFilePath).Trim();
+
+            if (aiAcademicYearId >= I_PPS_2020_21 && aiAcademicYearId < I_PPS_2022_23)
+            {
+                if (sReportName == "StudentwiseProgressReport.rpt")
+                    return ReplaceReportFileName(asReportFilePath, "StudentwiseProgressReport51.rpt");
+                if (sReportName == "StudentTerm1ProgressReport.rpt")
+                    return ReplaceReportFileName(asReportFilePath, "StudentTerm1ProgressReport51.rpt");
+            }
+            else if (aiAcademicYearId >= I_PPS_2022_23 && sReportName == "StudentwiseProgressReport.rpt")
+                return ReplaceReportFileName(asReportFilePath, "StudentwiseProgressReportPP53.rpt");
+
+            return asReportFilePath;
+        }
+
+        private static readonly HashSet<BasicRPTBasedReports> ReportsWithoutSchoolInfo = new HashSet<BasicRPTBasedReports>
+        {
+            BasicRPTBasedReports.StandardwiseSubjects,
+            BasicRPTBasedReports.LeavingCertificate,
+            BasicRPTBasedReports.StudentPhoto,
+            BasicRPTBasedReports.StaffLeaveBalance,
+            BasicRPTBasedReports.NetSalaryDetails,
+            BasicRPTBasedReports.FormNo16,
+            BasicRPTBasedReports.BankLetter,
+            BasicRPTBasedReports.NewAdmissionandLeftStudentCount,
+            BasicRPTBasedReports.DatewiseStudentAttendanceCountDetails,
+            BasicRPTBasedReports.ClasswiseWorkingHours,
+            BasicRPTBasedReports.CategorywiseMaterialStockdetails,
+            BasicRPTBasedReports.CharacterCertificate,
+            BasicRPTBasedReports.EmployeeInformation,
+            BasicRPTBasedReports.UserScreenAccess,
+            BasicRPTBasedReports.StudentAddressDetails,
+            BasicRPTBasedReports.NominalRollCallDetails,
+            BasicRPTBasedReports.StudentTransferDetails,
+            BasicRPTBasedReports.GratuityDetails,
+            BasicRPTBasedReports.PayScaleStatement,
+            BasicRPTBasedReports.CategorywiseItemBarcode,
+            BasicRPTBasedReports.EmployeeAllDetails,
+            BasicRPTBasedReports.GSTInvoiceDetails,
+            BasicRPTBasedReports.CautionMoneyPaymentDetails,
+            BasicRPTBasedReports.MaterialIssueDetailsbyUser,
+            BasicRPTBasedReports.AdmissionCancellationForm,
+            BasicRPTBasedReports.UserAttendanceinBus,
+            BasicRPTBasedReports.AnnualIncrementLetter,
+            BasicRPTBasedReports.FuelandMaintenanceExpenses,
+            BasicRPTBasedReports.StudentIdentityCardNew,
+            BasicRPTBasedReports.UsersIdentityCardsNew,
+            BasicRPTBasedReports.SalarySheet,
+            BasicRPTBasedReports.ClassWiseAttendanceAverage,
+            BasicRPTBasedReports.ExportAdmissionDetails,
+            BasicRPTBasedReports.ExportStudentList,
+            BasicRPTBasedReports.StudentStreamDetails,
+            BasicRPTBasedReports.StudentDocumentSubmitStatusDetails,
+            BasicRPTBasedReports.EmploymentConfirmationLetter,
+            BasicRPTBasedReports.EmploymentConfirmationLetterInDetails,
+            BasicRPTBasedReports.PrePrimaryProgressReport,
+            BasicRPTBasedReports.FinalProgressCard9thStandard,
+            BasicRPTBasedReports.FinalProgressCard1112thStandard,
+            BasicRPTBasedReports.HalfYearlyReport,
+            BasicRPTBasedReports.FinalProgressCardFor6to8Standard,
+            BasicRPTBasedReports.TermProgressCardPrimary,
+            BasicRPTBasedReports.FinalProgressCardFor9thStandard,
+            BasicRPTBasedReports.DatewiseStaffBirthDayList,
+            BasicRPTBasedReports.ExternalStudentsFeeCollection,
+            BasicRPTBasedReports.InternalFeeReceiptDetails,
+            BasicRPTBasedReports.NextYearPaidFees,
+            BasicRPTBasedReports.StudentExcessFeeDetails,
+            // Reports for which SchoolReportUI.aspx.cs (AddReportParameters) does not pass SchoolName / AcademicYear / Organisation Name
+            BasicRPTBasedReports.StaffLeaveDetailsExport,
+            BasicRPTBasedReports.StudentFeeLedger,
+            BasicRPTBasedReports.StudentFinalResultForPPSN,
+            BasicRPTBasedReports.StudentFinalResultFor11,
+            BasicRPTBasedReports.StudentExamResultPPSN,
+            BasicRPTBasedReports.UserRolewiseIdentityCards,
+            BasicRPTBasedReports.EmployeeDetails,
+            BasicRPTBasedReports.ITReconciliation,
+            BasicRPTBasedReports.EarningsDeductions,
+            BasicRPTBasedReports.CautionMoneyDetails,
+            BasicRPTBasedReports.SalaryLedger,
+            BasicRPTBasedReports.FormNo27A,
+            BasicRPTBasedReports.PerformanceEvaluation,
+            BasicRPTBasedReports.SurveyAnalysis,
+            BasicRPTBasedReports.PrePrimaryReport,
+            BasicRPTBasedReports.StudentFeeReport,
+            BasicRPTBasedReports.FinalReportPKJC,
+            BasicRPTBasedReports.FinalReportJOS,
+            BasicRPTBasedReports.FeeReceiptDetails,
+            BasicRPTBasedReports.AssemblyReport,
+            BasicRPTBasedReports.DatewiseFeeCollection,
+            BasicRPTBasedReports.AreawisePendingFeeDetails,
+            BasicRPTBasedReports.StudentPendingFeeDetails,
+            BasicRPTBasedReports.StaffAttendance,
+            BasicRPTBasedReports.PrePrimaryReportJOS,
+            BasicRPTBasedReports.StudentGeneralRegisterReport,
+            BasicRPTBasedReports.TermToppers,
+            BasicRPTBasedReports.StudentFinalResultSS,
+            BasicRPTBasedReports.BonafideCertificatePPSH,
+            BasicRPTBasedReports.StandardwiseTestDetails,
+            BasicRPTBasedReports.StudentFinalResultPPSHOld,
+            BasicRPTBasedReports.StaffKidFee,
+            BasicRPTBasedReports.TransferCertificate,
+            BasicRPTBasedReports.ClassCatalog,
+            BasicRPTBasedReports.TeacherUdiseDetails,
+            BasicRPTBasedReports.UdiseDetails,
+            BasicRPTBasedReports.MarkEntryStatus,
+            BasicRPTBasedReports.MarkEntryFormReport,
+            BasicRPTBasedReports.TestwiseSubjectMarks,
+            BasicRPTBasedReports.StudentHealthDetails,
+            BasicRPTBasedReports.StudentExamResultMVPS9,
+            BasicRPTBasedReports.StopwiseStudentPendingFee,
+            BasicRPTBasedReports.StudentFinalProgressReportPEMS,
+            BasicRPTBasedReports.ExamConfigDetails,
+            BasicRPTBasedReports.UserLoginDetails,
+            BasicRPTBasedReports.StudentRefundFeeDetails,
+            BasicRPTBasedReports.StudentCountLearningOutcome,
+            BasicRPTBasedReports.StudentProgressReportCBSE,
+            BasicRPTBasedReports.HousewiseStudentDetails,
+            BasicRPTBasedReports.MonthlyFeeCollectionDetails,
+            BasicRPTBasedReports.ExportFeeDetails,
+            BasicRPTBasedReports.CoscholasticSubjectMarkDetails,
+            BasicRPTBasedReports.ExamResultSTSS10Std,
+            BasicRPTBasedReports.PeriodicTestMarkDetails,
+            BasicRPTBasedReports.StudentsFeeDetailsReport,
+            BasicRPTBasedReports.ExamwiseReportCard,
+            BasicRPTBasedReports.LastAcademicYearFeeDetails,
+            BasicRPTBasedReports.StudentSAOneReport1stTo4th,
+            BasicRPTBasedReports.StudentSAOneReport5thTo8th,
+            BasicRPTBasedReports.StudentObservationReport,
+            BasicRPTBasedReports.StudentNewAdmissionDetailsExport,
+            BasicRPTBasedReports.StudentAllAcademicsPendingFee,
+            BasicRPTBasedReports.LeavingCertificate10thNPS,
+            BasicRPTBasedReports.StudentTerm1ProgressReportPPSN,
+            BasicRPTBasedReports.TransportNotifications,
+            BasicRPTBasedReports.CautionMoneyAdjustmentAmount,
+            BasicRPTBasedReports.InauguralCertificate,
+            BasicRPTBasedReports.PendingFeeStatementForAllAcademicsPPSN,
+            BasicRPTBasedReports.ParentOccupationDetails,
+            BasicRPTBasedReports.StudentFinalProgressReportMNS,
+            BasicRPTBasedReports.StudentBonafideCertificateVPMCPS,
+            BasicRPTBasedReports.StudentFeeConsolidatedDetails,
+            BasicRPTBasedReports.FeeReconciliationReportPPSH,
+            BasicRPTBasedReports.ExportFeeDetailsSNS,
+            BasicRPTBasedReports.ExamwiseMarkDetails,
+            BasicRPTBasedReports.ExportStudentMonthlyStatus,
+            BasicRPTBasedReports.ExportStudentsReceiptsDetails,
+            BasicRPTBasedReports.CAReconsolidationDetails,
+            BasicRPTBasedReports.StudentPendingFeeReminder,
+            BasicRPTBasedReports.ProvidentFundOfSalaryDifference
+        };
+
+        private void AddDefaultParameters(int aiSchoolId, int aiAcademicYearId, List<ParameterPair> aoParameterPairs, int aiReportId, int aiLoginUserId, int aiExportFormatType)
+        {
+            BasicRPTBasedReports aeReport = (BasicRPTBasedReports)aiReportId;
+
+            if (!ReportsWithoutSchoolInfo.Contains(aeReport))
+                AddSchoolInfoParameters(aiSchoolId, aiAcademicYearId, aoParameterPairs);
+
+            ApplyReportSpecificParameters(aoParameterPairs, aeReport, aiLoginUserId, aiExportFormatType, aiSchoolId, aiAcademicYearId);
+            AddFullAccessParameter(aoParameterPairs, aeReport, aiLoginUserId);
+            RemoveIgnoredDefaultParameters(aoParameterPairs, aeReport, aiSchoolId);
+            AdjustParameterNamesAndValues(aoParameterPairs, aeReport);
+        }
+
+        /// <summary>
+        /// Renames parameters / changes parameter values the same way SchoolReportUI.aspx.cs
+        /// (ApplyParametersToCrystalReport) does before they are applied to the report.
+        /// </summary>
+        private static void AdjustParameterNamesAndValues(List<ParameterPair> aoParameterPairs, BasicRPTBasedReports aeReport)
+        {
+            switch (aeReport)
+            {
+                case BasicRPTBasedReports.StaffAttendance:
+                case BasicRPTBasedReports.StaffLeaveDetailsExport:
+                    aoParameterPairs.ForEach(pp => pp.Name = "@" + pp.Name);
+                    break;
+
+                case BasicRPTBasedReports.StaffKidFee:
+                case BasicRPTBasedReports.StudentTerm1ProgressReportPPSN:
+                    aoParameterPairs.Where(pp => pp.Value != null && pp.Value.Trim() == "null").ToList().ForEach(pp => pp.Value = "0");
+                    break;
+
+                case BasicRPTBasedReports.PendingFeeDetails:
+                    aoParameterPairs.Where(pp => pp.Name == "Amount" && string.IsNullOrEmpty(pp.Value)).ToList().ForEach(pp => pp.Value = "0");
+                    break;
+
+                case BasicRPTBasedReports.StudentAnnualAttendance:
+                    aoParameterPairs.Where(pp => string.IsNullOrWhiteSpace(pp.Value)).ToList().ForEach(pp => pp.Value = "101");
+                    break;
+
+                case BasicRPTBasedReports.CAReconsolidationDetails:
+                    aoParameterPairs.Where(pp => string.IsNullOrEmpty(pp.Value)).ToList().ForEach(pp => pp.Value = "null");
+                    break;
             }
         }
 
-        public enum DirectExportToExcel
+        private static string GetParameterValue(List<ParameterPair> aoParameterPairs, string asName)
         {
-            SchoolDataReport = 1
+            ParameterPair oPair = aoParameterPairs.FirstOrDefault(pp => pp.Name == asName);
+            return oPair == null || oPair.Value == null ? string.Empty : oPair.Value.Trim();
+        }
+
+        private static int GetParameterIntValue(List<ParameterPair> aoParameterPairs, string asName)
+        {
+            int iValue;
+            return int.TryParse(GetParameterValue(aoParameterPairs, asName), out iValue) ? iValue : 0;
+        }
+
+        private static bool ContainsParameter(List<ParameterPair> aoParameterPairs, string asName)
+        {
+            return aoParameterPairs.Any(pp => pp.Name == asName);
+        }
+
+        /// <summary>
+        /// HasFullAccess is 1 when the login user has full access to the FormNo16 report, otherwise 0.
+        /// </summary>
+        private static void AddFullAccessParameter(List<ParameterPair> aoParameterPairs, BasicRPTBasedReports aeReport, int aiLoginUserId)
+        {
+            if (aeReport != BasicRPTBasedReports.FormNo16)
+                return;
+
+            DataSet oDsScreenId = new SchoolWiseSupervisorMasterBL().GetScreenAccessDetails(aiLoginUserId, aiLoginUserId, false);
+
+            bool bHasFullAccess = oDsScreenId.Tables[2].AsEnumerable()
+                .Any(row => row.Field<int>("Report_id") == aeReport.ToInt() && row.Field<bool>("HasFullAccess"));
+
+            SetParameter(aoParameterPairs, "HasFullAccess", bHasFullAccess ? "1" : "0");
+        }
+
+        private static void AddSchoolInfoParameters(int aiSchoolId, int aiAcademicYearId, List<ParameterPair> aoParameterPairs)
+        {
+            DataTable oDTSchoolInfo = new SchoolWiseAcademicYearMasterBL().GetSchoolInfo(aiSchoolId, aiAcademicYearId);
+            if (oDTSchoolInfo == null || oDTSchoolInfo.Rows.Count == 0)
+                throw new InvalidReportParameterException("School information not found.");
+
+            DataRow oSchoolInfo = oDTSchoolInfo.Rows[Constants.I_ZERO];
+
+            SetParameter(aoParameterPairs, "SchoolName", oSchoolInfo["School_Name"].ToString());
+            SetParameter(aoParameterPairs, "Organisation Name", oSchoolInfo["School_Orgn_Name"].ToString());
+            SetParameter(aoParameterPairs, "AcademicYear", "Year " + oSchoolInfo["Year"].ToString());
+        }
+
+        private void ApplyReportSpecificParameters(List<ParameterPair> aoParameterPairs, BasicRPTBasedReports aeReport, int aiLoginUserId, int aiExportFormatType, int aiSchoolId, int aiAcademicYearId)
+        {
+            switch (aeReport)
+            {
+                case BasicRPTBasedReports.SalarySlip:
+                case BasicRPTBasedReports.AnnualIncrementLetter:
+                    SetParameter(aoParameterPairs, "LoginUserId", aiLoginUserId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.Providentfund:
+                    SetParameter(aoParameterPairs, "OriginalEarningDeductionId", "15");
+                    break;
+
+                case BasicRPTBasedReports.ProfessionalTax:
+                    SetParameter(aoParameterPairs, "OriginalEarningDeductionId", "16");
+                    break;
+
+                case BasicRPTBasedReports.StaffLeaveBalance:
+                    SetParameter(aoParameterPairs, "MonthId", "0");
+                    SetParameter(aoParameterPairs, "DisplayHeader", "1");
+                    break;
+
+                case BasicRPTBasedReports.NetSalaryDetails:
+                    SetParameter(aoParameterPairs, "Format", aiExportFormatType == ExportFormatType.Excel.ToInt() ? "2" : "1");
+                    break;
+
+                case BasicRPTBasedReports.FormNo16:
+                    // HasFullAccess is added by AddFullAccessParameter.
+                    SetParameter(aoParameterPairs, "IsFormNo16", "1");
+                    break;
+
+                case BasicRPTBasedReports.EnrollmentwiseAuthorityCard:
+                    SetEnrollmentwiseCardParameters(aoParameterPairs, "null");
+                    break;
+
+                case BasicRPTBasedReports.EnrollmentwiseIdentityCard:
+                    SetEnrollmentwiseCardParameters(aoParameterPairs, "0");
+                    break;
+
+                case BasicRPTBasedReports.ExportAdmissionDetails:
+                case BasicRPTBasedReports.PrelimResultSheet:
+                    SetParameter(aoParameterPairs, "Division_Id", "0");
+                    break;
+
+                case BasicRPTBasedReports.ExportStudentList:
+                    SetParameter(aoParameterPairs, "iSchoolId", aiSchoolId.ToString());
+                    SetParameter(aoParameterPairs, "iAcademicYrId", aiAcademicYearId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.LCIssueRegister:
+                    SetParameter(aoParameterPairs, "ReportId", "166");
+                    SetParameter(aoParameterPairs, "AcademicYearId", "null");
+                    break;
+
+                case BasicRPTBasedReports.LogyearLCIssueRegister:
+                    SetParameter(aoParameterPairs, "ReportId", "167");
+                    SetParameter(aoParameterPairs, "Academic_Year_Id", aiAcademicYearId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.BonafideIssueRegister:
+                    SetParameter(aoParameterPairs, "Bonafide_Number", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.BonafideCertificate:
+                    SetParameter(aoParameterPairs, "StudentFMLName", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.ParentIdentityCards:
+                    SetParameter(aoParameterPairs, "Enrolment_Number", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.StudentIdentityCardNew:
+                    SetParameter(aoParameterPairs, "Enrolment_Number", string.Empty);
+                    SetParameter(aoParameterPairs, "UserIdList", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.StudentPhoto:
+                    SetParameter(aoParameterPairs, "ShowOnlyReport", "0");
+                    break;
+
+                case BasicRPTBasedReports.EmploymentConfirmationLetter:
+                case BasicRPTBasedReports.EmploymentConfirmationLetterInDetails:
+                    SetParameter(aoParameterPairs, "ReportId", aeReport.ToInt().ToString());
+                    break;
+
+                case BasicRPTBasedReports.PrePrimaryProgressReport:
+                    if (aiSchoolId == Constants.SchoolId.PPS.ToInt())
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    break;
+
+                case BasicRPTBasedReports.FinalProgressCard9thStandard:
+                    SetParameter(aoParameterPairs, "Term_Id", "null");
+                    SetParameter(aoParameterPairs, "Note", "null");
+                    break;
+
+                case BasicRPTBasedReports.HalfYearlyReport:
+                    SetParameter(aoParameterPairs, "Term_Id", "1");
+                    SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    break;
+
+                case BasicRPTBasedReports.FinalProgressCardFor6to8Standard:
+                    SetParameter(aoParameterPairs, "IsFromStudnetLogin", "0");
+                    break;
+
+                case BasicRPTBasedReports.TermProgressCardPrimary:
+                    SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    break;
+
+                case BasicRPTBasedReports.FinalProgressCardFor9thStandard:
+                    SetParameter(aoParameterPairs, "IsFromStudentLogin", "0");
+                    break;
+
+                case BasicRPTBasedReports.DailyFeeCollection:
+                    PrefixNonBasicParameterNames(aoParameterPairs);
+                    SetParameter(aoParameterPairs, "@Academic_Year_Id", aiAcademicYearId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.MonthlyFeeCollection:
+                    PrefixNonBasicParameterNames(aoParameterPairs);
+                    break;
+
+                case BasicRPTBasedReports.PendingInternalFeesDetails:
+                    SetParameter(aoParameterPairs, "FromDate", "null");
+                    SetParameter(aoParameterPairs, "Type", "2");
+                    break;
+
+                case BasicRPTBasedReports.InternalFeeReceiptDetails:
+                    SetParameter(aoParameterPairs, "ReceiptNumber", "0");
+                    break;
+
+                case BasicRPTBasedReports.StudentExcessFeeDetails:
+                    SetParameter(aoParameterPairs, "academic_Year_Id", aiAcademicYearId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.StaffLeaveDetailsExport:
+                    PrefixNonBasicParameterNames(aoParameterPairs);
+                    SetParameter(aoParameterPairs, "@Academic_Year_Id", aiAcademicYearId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.UserLoginDetails:
+                    SetParameter(aoParameterPairs, "Academic_Year_Id", aiAcademicYearId.ToString());
+                    break;
+
+                // ---- Parameters added by SchoolReportUI.aspx.cs (UpdateReportFilter / AddReportParameters) ----
+                case BasicRPTBasedReports.TaskDetails:
+                    SetParameter(aoParameterPairs, "OwnerUserId", aiLoginUserId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.InternalFee:
+                    SetParameter(aoParameterPairs, "Type", "1");
+                    break;
+
+                case BasicRPTBasedReports.CCEReport:
+                case BasicRPTBasedReports.CCEReportGrade:
+                    SetParameter(aoParameterPairs, "Subject_Id", "0");
+                    break;
+
+                case BasicRPTBasedReports.StandardwiseTestDetails:
+                    SetParameter(aoParameterPairs, "IsAccessedFromScreen", "0");
+                    break;
+
+                case BasicRPTBasedReports.ExportStudentMonthlyStatus:
+                    SetParameter(aoParameterPairs, "StudentId", "0");
+                    break;
+
+                case BasicRPTBasedReports.ExportStudentsReceiptsDetails:
+                    SetParameter(aoParameterPairs, "ReceiptNo", "0");
+                    break;
+
+                case BasicRPTBasedReports.CAReconsolidationDetails:
+                    SetParameter(aoParameterPairs, "FromDate", "null");
+                    break;
+
+                case BasicRPTBasedReports.MissingAttendanceReport:
+                    SetParameter(aoParameterPairs, "UserId", "null");
+                    break;
+
+                case BasicRPTBasedReports.ProvidentFundOfSalaryDifference:
+                    SetParameter(aoParameterPairs, "IsSubReport", "N");
+                    SetParameter(aoParameterPairs, "ShowOnlyAmount", "0");
+                    SetParameter(aoParameterPairs, "Academic_Year_Id", aiAcademicYearId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.AnnualConsolidatedSNS:
+                case BasicRPTBasedReports.AnnualConsolidatedSubTypeSNS:
+                    SetParameter(aoParameterPairs, "Showgrade", "N");
+                    break;
+
+                case BasicRPTBasedReports.FinalReportJOS:
+                    SetParameter(aoParameterPairs, "Term_Id", "null");
+                    break;
+
+                case BasicRPTBasedReports.FinalReportJPS:
+                case BasicRPTBasedReports.FinalReportGSS:
+                    SetParameter(aoParameterPairs, "Term_Id", "null");
+                    SetParameter(aoParameterPairs, "Note", "null");
+                    SetParameter(aoParameterPairs, "IsFinalResult", "1");
+                    break;
+
+                case BasicRPTBasedReports.BankChallanReport:
+                    SetParameter(aoParameterPairs, "Academic_Year_Id", aiAcademicYearId.ToString());
+                    break;
+
+                case BasicRPTBasedReports.StudentGeneralRegisterReport:
+                    SetParameter(aoParameterPairs, "From", string.Empty);
+                    SetParameter(aoParameterPairs, "To", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.DailyLecturesPerTeacher:
+                case BasicRPTBasedReports.FreeTeacherslistforaweek:
+                    SetMptAndAssemblyParameters(aoParameterPairs);
+                    break;
+
+                case BasicRPTBasedReports.SchoolTimetable:
+                    SetMptAndAssemblyParameters(aoParameterPairs);
+                    SetParameter(aoParameterPairs, "StayBackName", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.TeacherwiseAssignedClassSubject:
+                    SetParameter(aoParameterPairs, "Year", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.TestwiseSubjectToppers:
+                    SetParameter(aoParameterPairs, "IsTestToppersRequired", "0");
+                    break;
+
+                case BasicRPTBasedReports.IncomeTaxReconciliationStatement:
+                    SetParameter(aoParameterPairs, "TotalAmount", "0");
+                    break;
+                    
+                case BasicRPTBasedReports.SubjectToppers:
+                    SetParameter(aoParameterPairs, "IsTestToppersRequired", "1");
+                 break;
+
+                case BasicRPTBasedReports.StudentFinalResultSS:
+                case BasicRPTBasedReports.StudentFinalProgressReportPEMS:
+                case BasicRPTBasedReports.StudentFinalResultPPSHOld:
+                case BasicRPTBasedReports.StudentExamResultPPSN:
+                case BasicRPTBasedReports.StudentFinalResultForPPSN:
+                case BasicRPTBasedReports.StudentFinalResultFor11:
+                case BasicRPTBasedReports.ExamResultSS:
+                case BasicRPTBasedReports.ExamResultSTSS9Std:
+                case BasicRPTBasedReports.ExamResultSTSS10Std:
+                case BasicRPTBasedReports.FeeReceiptDetails:
+                case BasicRPTBasedReports.DatewiseFeeCollection:
+                case BasicRPTBasedReports.StaffAttendance:
+                case BasicRPTBasedReports.ResultSheet:
+                case BasicRPTBasedReports.UserRolewiseBookIssuedUsers:
+                case BasicRPTBasedReports.StudentObservationReport:
+                case BasicRPTBasedReports.StudentTerm1ProgressReportPPSN:
+                case BasicRPTBasedReports.AnnualConsolidatedUnitTestSVNP:
+                    ApplySchoolwiseReportParameters(aoParameterPairs, aeReport, aiSchoolId, aiAcademicYearId);
+                    break;
+            }
+
+            // Same report id as DatasetBasedReports.ExamResult.
+            if (aeReport.ToInt() == (int)DatasetBasedReports.ExamResult)
+                SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+        }
+
+        private static void SetEnrollmentwiseCardParameters(List<ParameterPair> aoParameterPairs, string asIdValue)
+        {
+            SetParameter(aoParameterPairs, "Student_Id", asIdValue);
+            SetParameter(aoParameterPairs, "Standard_Id", asIdValue);
+            SetParameter(aoParameterPairs, "Division_Id", asIdValue);
+            SetParameter(aoParameterPairs, "StudentsWithoutPhoto", "1");
+        }
+
+        private static void SetMptAndAssemblyParameters(List<ParameterPair> aoParameterPairs)
+        {
+            SetParameter(aoParameterPairs, "MPTName", string.Empty);
+            SetParameter(aoParameterPairs, "MPTDay", string.Empty);
+            SetParameter(aoParameterPairs, "MPTLectureNo", "0");
+            SetParameter(aoParameterPairs, "AssemblyName", string.Empty);
+            SetParameter(aoParameterPairs, "AssemblyDay", string.Empty);
+            SetParameter(aoParameterPairs, "AssemblyLectureNo", "0");
+        }
+
+        /// <summary>
+        /// Adds "@" in front of every parameter name except the basic (school info) parameters.
+        /// </summary>
+        private void PrefixNonBasicParameterNames(List<ParameterPair> aoParameterPairs)
+        {
+            aoParameterPairs.Where(pp => !mlstBasicParams.Contains(pp.Name)).ToList().ForEach(pp => pp.Name = "@" + pp.Name);
+        }
+
+        /// <summary>
+        /// Parameters which depend on school / academic year. The order of the conditions is kept same as the
+        /// if-else chain of UpdateReportFilter in SchoolReportUI.aspx.cs (first match wins).
+        /// </summary>
+        private static void ApplySchoolwiseReportParameters(List<ParameterPair> aoParameterPairs, BasicRPTBasedReports aeReport, int aiSchoolId, int aiAcademicYearId)
+        {
+            switch (aeReport)
+            {
+                case BasicRPTBasedReports.StudentFinalResultSS:
+                    if (aiSchoolId == Constants.SchoolId.STSS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                        SetParameter(aoParameterPairs, "IsFinalResult", "1");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.PEMS.ToInt())
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                    else if (aiAcademicYearId < 7 && aiSchoolId != Constants.SchoolId.PKIS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "IsFinalResult", "1");
+                    }
+                    else if (aiAcademicYearId >= 7)
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                    else if (aiSchoolId == Constants.SchoolId.PKIS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "2");
+                        SetParameter(aoParameterPairs, "IsFinalResult", "1");
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.StudentFinalProgressReportPEMS:
+                    if (aiSchoolId == Constants.SchoolId.PEMS.ToInt())
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                    else if (aiSchoolId == Constants.SchoolId.BMFS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.StudentFinalResultPPSHOld:
+                    // SVNP is matched by the first condition in the web page also (its own condition is never reached).
+                    if (aiSchoolId != Constants.SchoolId.SVP.ToInt() && aiSchoolId != Constants.SchoolId.MVPS.ToInt()
+                        && aiSchoolId != Constants.SchoolId.BMFS.ToInt() && aiSchoolId != Constants.SchoolId.PIONEER.ToInt()
+                        && aiSchoolId != Constants.SchoolId.PPSH.ToInt() && aiSchoolId != Constants.SchoolId.DPIS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                        SetParameter(aoParameterPairs, "IsFinalResult", "1");
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "0");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.SVP.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.MVPS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "0");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.PIONEER.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        if (aiAcademicYearId > 2)
+                            SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.DPIS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.StudentExamResultPPSN:
+                    if (aiSchoolId == Constants.SchoolId.SVP.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.PPSN.ToInt())
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    else if (aiSchoolId == Constants.SchoolId.PKIS.ToInt())
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "0");
+                    else if (aiSchoolId == Constants.SchoolId.MVPS.ToInt())
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    break;
+
+                case BasicRPTBasedReports.StudentFinalResultForPPSN:
+                    if (aiSchoolId == Constants.SchoolId.PPSN.ToInt() || aiSchoolId == Constants.SchoolId.NPS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.StudentFinalResultFor11:
+                    SetParameter(aoParameterPairs, "Term_Id", "null");
+                    SetParameter(aoParameterPairs, "IsTopperReport", "0");
+                    SetParameter(aoParameterPairs, "Note", string.Empty);
+                    break;
+
+                case BasicRPTBasedReports.ExamResultSS:
+                    SetParameter(aoParameterPairs, "IsFinalResult", "0");
+                    if (aiSchoolId == Constants.SchoolId.STSS.ToInt() || aiSchoolId == Constants.SchoolId.PPSH.ToInt())
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    break;
+
+                case BasicRPTBasedReports.ExamResultSTSS9Std:
+                    if (aiSchoolId == Constants.SchoolId.STSS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "IsFinalResult", "0");
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.ExamResultSTSS10Std:
+                    if (aiSchoolId == Constants.SchoolId.STSS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "IsFinalResult", "0");
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "Note", string.Empty);
+                        SetParameter(aoParameterPairs, "IsFromReportScreen", "1");
+                    }
+                    else if (aiSchoolId == Constants.SchoolId.PPSN.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "null");
+                        SetParameter(aoParameterPairs, "Note", string.Empty);
+                    }
+                    break;
+
+                case BasicRPTBasedReports.FeeReceiptDetails:
+                    if (aiSchoolId == Constants.SchoolId.GSS.ToInt())
+                        SetParameter(aoParameterPairs, "FeeTypeId", "0");
+                    else if (aiSchoolId == Constants.SchoolId.SNS.ToInt())
+                        SetParameter(aoParameterPairs, "ToDate", "1-Jan-1900");
+                    break;
+
+                case BasicRPTBasedReports.DatewiseFeeCollection:
+                    if (aiSchoolId == Constants.SchoolId.VPMCPS.ToInt())
+                        SetParameter(aoParameterPairs, "IncludeConcession", "0");
+                    break;
+
+                case BasicRPTBasedReports.StaffAttendance:
+                    if (aiSchoolId != Constants.SchoolId.SNS.ToInt())
+                        SetParameter(aoParameterPairs, "IncludeCHB", "0");
+                    break;
+
+                case BasicRPTBasedReports.ResultSheet:
+                    if (aiSchoolId == Constants.SchoolId.SPS.ToInt() || aiSchoolId == Constants.SchoolId.SVP.ToInt())
+                        SetParameter(aoParameterPairs, "IsBlankReport", "0");
+                    break;
+
+                case BasicRPTBasedReports.UserRolewiseBookIssuedUsers:
+                    if (aiSchoolId != Constants.SchoolId.SNS.ToInt())
+                        SetParameter(aoParameterPairs, "AccessionNoPrefix", "1");
+                    break;
+
+                case BasicRPTBasedReports.StudentObservationReport:
+                    if (aiSchoolId == Constants.SchoolId.PPSH.ToInt())
+                        SetParameter(aoParameterPairs, "IsFromStudentLogin", "0");
+                    else if (aiAcademicYearId < 10)
+                        SetParameter(aoParameterPairs, "IsOpenFromReportScreen", "1");
+                    break;
+
+                case BasicRPTBasedReports.StudentTerm1ProgressReportPPSN:
+                    if (aiSchoolId == Constants.SchoolId.PPSN.ToInt() || aiSchoolId == Constants.SchoolId.SNS.ToInt())
+                    {
+                        SetParameter(aoParameterPairs, "Term_Id", "1");
+                        SetParameter(aoParameterPairs, "Note", "null");
+                    }
+                    break;
+
+                case BasicRPTBasedReports.AnnualConsolidatedUnitTestSVNP:
+                    if (aiSchoolId == Constants.SchoolId.SVNP.ToInt())
+                        SetParameter(aoParameterPairs, "Showgrade", "N");
+                    break;
+            }
+        }
+
+        private static void RemoveIgnoredDefaultParameters(List<ParameterPair> aoParameterPairs, BasicRPTBasedReports aeReport, int aiSchoolId)
+        {
+            const string S_SCHOOL_ID = "School_Id";
+            const string S_ACADEMIC_YEAR_ID = "Academic_Year_Id";
+
+            switch (aeReport)
+            {
+                // Reports without School_Id / Academic_Year_Id filter
+                case BasicRPTBasedReports.CategorywiseStockDetails:
+                case BasicRPTBasedReports.ExportStudentList:
+                case BasicRPTBasedReports.StaffBirthday:
+                    RemoveParameters(aoParameterPairs, S_SCHOOL_ID, S_ACADEMIC_YEAR_ID);
+                    break;
+
+                // Reports filtered on School_Id only (SchoolReportUI.aspx.cs - GetSchoolAcdYearFilter)
+                case BasicRPTBasedReports.BonafideIssueRegister:
+                case BasicRPTBasedReports.CautionMoneyPaymentDetails:
+                case BasicRPTBasedReports.TransferCertificate:
+                case BasicRPTBasedReports.TeacherUdiseDetails:
+                case BasicRPTBasedReports.UdiseDetails:
+                    RemoveParameters(aoParameterPairs, S_ACADEMIC_YEAR_ID);
+                    break;
+
+                case BasicRPTBasedReports.LeavingCertificate10thNPS:
+                    if (aiSchoolId != Constants.SchoolId.LFS.ToInt())
+                        RemoveParameters(aoParameterPairs, S_ACADEMIC_YEAR_ID);
+                    break;
+
+                case BasicRPTBasedReports.ClasswiseStudentBankStatement:
+                    RemoveParameters(aoParameterPairs, "Standard_Id");
+                    break;
+
+                case BasicRPTBasedReports.TestwiseSubjectToppers:
+                     aoParameterPairs.RemoveAll(pp => pp.Name == "Type");
+                 	 aoParameterPairs.RemoveAll(pp => pp.Name == "TestTopper");
+                    break;
+                case BasicRPTBasedReports.IncomeTaxReconciliationStatement:
+                    RemoveParameters(aoParameterPairs, "Standard_Id");
+                    RemoveParameters(aoParameterPairs, "StdDivId");
+                    break;
+                case BasicRPTBasedReports.SubjectToppers:
+                    aoParameterPairs.RemoveAll(pp => pp.Name == "Type");
+                 aoParameterPairs.RemoveAll(pp => pp.Name == "TestTopper");
+                 break;
+                case BasicRPTBasedReports.PerformanceEvaluation:
+                aoParameterPairs.RemoveAll(pp => pp.Name == S_ACADEMIC_YEAR_ID);
+                 break;
+            }
+        }
+
+        private static void RemoveParameters(List<ParameterPair> aoParameterPairs, params string[] asNames)
+        {
+            aoParameterPairs.RemoveAll(pp => asNames.Contains(pp.Name));
+        }
+
+        /// <summary>
+        /// Adds the parameter, or replaces its value when the parameter is already present.
+        /// </summary>
+        private static void SetParameter(List<ParameterPair> aoParameterPairs, string asName, string asValue)
+        {
+            ParameterPair oExistingPair = aoParameterPairs.FirstOrDefault(pp => pp.Name == asName);
+            if (oExistingPair != null)
+                oExistingPair.Value = asValue;
+            else
+                aoParameterPairs.Add(new ParameterPair { Name = asName, Value = asValue });
+        }
+
+        public enum BasicRPTBasedReports
+        {
+            SalarySlip = 74,
+            Providentfund = 75,
+            ProfessionalTax = 76,
+            CategorywiseStockDetails = 155,
+            BonafideIssueRegister = 168,
+            StandardwiseSubjects = 4,
+            LeavingCertificate = 32,
+            StudentPhoto = 96,
+            StaffLeaveBalance = 106,
+            NetSalaryDetails = 124,
+            FormNo16 = 126,
+            BankLetter = 131,
+            NewAdmissionandLeftStudentCount = 140,
+            DatewiseStudentAttendanceCountDetails = 142,
+            ClasswiseWorkingHours = 184,
+            CategorywiseMaterialStockdetails = 188,
+            CharacterCertificate = 195,
+            EmployeeInformation = 202,
+            UserScreenAccess = 208,
+            StudentAddressDetails = 213,
+            NominalRollCallDetails = 215,
+            StudentTransferDetails = 231,
+            GratuityDetails = 234,
+            PayScaleStatement = 241,
+            CategorywiseItemBarcode = 256,
+            EmployeeAllDetails = 261,
+            GSTInvoiceDetails = 271,
+            CautionMoneyPaymentDetails = 275,
+            MaterialIssueDetailsbyUser = 278,
+            AdmissionCancellationForm = 283,
+            UserAttendanceinBus = 284,
+            AnnualIncrementLetter = 286,
+            FuelandMaintenanceExpenses = 326,
+            StudentIdentityCardNew = 328,
+            UsersIdentityCardsNew = 329,
+            SalarySheet = 116,
+            ClassWiseAttendanceAverage = 272,
+            EnrollmentwiseAuthorityCard = 152,
+            EnrollmentwiseIdentityCard = 148,
+            ExportAdmissionDetails = 260,
+            ExportStudentList = 149,
+            LCIssueRegister = 166,
+            BonafideCertificate = 83,
+            ParentIdentityCards = 218,
+            LogyearLCIssueRegister = 167,
+            StudentStreamDetails = 270,
+            StudentDocumentSubmitStatusDetails = 244,
+            ClasswiseExamConfiguration = 12,
+            ClasswiseSubjects = 3,
+            EmploymentConfirmationLetter = 291,
+            EmploymentConfirmationLetterInDetails = 292,
+            PrePrimaryProgressReport = 103,
+            ClassTimeTable = 30,
+            AnnualConsolidated = 63,
+            FinalProgressCard9thStandard = 205,
+            FinalProgressCard1112thStandard = 310,
+            HalfYearlyReport = 324,
+            FinalProgressCardFor6to8Standard = 194,
+            TermProgressCardPrimary = 315,
+            FinalProgressCardFor9thStandard = 158,
+            DatewisePostDatedCheque = 62,
+            StudentExcessFeeDetails = 197,
+            DatewiseStaffBirthDayList = 249,
+            ClasswiseStudentBankStatement = 54,
+            DailyFeeCollection = 22,
+            MonthlyFeeCollection = 21,
+            PendingInternalFeesDetails = 151,
+            ExternalStudentsFeeCollection = 236,
+            InternalFeeReceiptDetails = 196,
+            NextYearPaidFees = 209,
+
+            // Report ids below are taken from SchoolReportUI.aspx.cs (UpdateReportFilter, AddReportParameters,
+            // GetSchoolAcdYearFilter, DisplayReport) and need additional parameter / RPT file handling.
+            StaffLeaveDetailsExport = 269,
+            StudentFeeLedger = 89,
+            StudentFinalResultForPPSN = 172,
+            StudentFinalResultFor11 = 207,
+            StudentExamResultPPSN = 171,
+            UserRolewiseIdentityCards = 97,
+            EmployeeDetails = 86,
+            ITReconciliation = 55,
+            EarningsDeductions = 92,
+            CautionMoneyDetails = 127,
+            SalaryLedger = 84,
+            FormNo27A = 130,
+            PerformanceEvaluation = 145,
+            SurveyAnalysis = 147,
+            PrePrimaryReport = 153,
+            StudentFeeReport = 157,
+            FinalReportPKJC = 163,
+            FinalReportJOS = 159,
+            FeeReceiptDetails = 178,
+            AssemblyReport = 185,
+            DatewiseFeeCollection = 179,
+            AreawisePendingFeeDetails = 180,
+            StudentPendingFeeDetails = 181,
+            StaffAttendance = 182,
+            PrePrimaryReportJOS = 192,
+            StudentGeneralRegisterReport = 199,
+            TermToppers = 200,
+            StudentFinalResultSS = 115,
+            BonafideCertificatePPSH = 125,
+            StandardwiseTestDetails = 204,
+            StudentFinalResultPPSHOld = 191,
+            StaffKidFee = 214,
+            TransferCertificate = 216,
+            ClassCatalog = 217,
+            TeacherUdiseDetails = 219,
+            UdiseDetails = 220,
+            MarkEntryStatus = 221,
+            MarkEntryFormReport = 222,
+            TestwiseSubjectMarks = 223,
+            StudentHealthDetails = 225,
+            StudentExamResultMVPS9 = 226,
+            StopwiseStudentPendingFee = 228,
+            StudentFinalProgressReportPEMS = 229,
+            ExamConfigDetails = 230,
+            UserLoginDetails = 232,
+            StudentRefundFeeDetails = 239,
+            StudentCountLearningOutcome = 240,
+            StudentProgressReportCBSE = 242,
+            HousewiseStudentDetails = 243,
+            MonthlyFeeCollectionDetails = 245,
+            ExportFeeDetails = 247,
+            CoscholasticSubjectMarkDetails = 248,
+            ExamResultSTSS10Std = 206,
+            PeriodicTestMarkDetails = 250,
+            StudentsFeeDetailsReport = 252,
+            BankChallanReport = 170,
+            ExamwiseReportCard = 251,
+            LastAcademicYearFeeDetails = 253,
+            StudentSAOneReport1stTo4th = 254,
+            StudentSAOneReport5thTo8th = 255,
+            StudentObservationReport = 257,
+            StudentNewAdmissionDetailsExport = 258,
+            StudentAllAcademicsPendingFee = 259,
+            LeavingCertificate10thNPS = 265,
+            StudentTerm1ProgressReportPPSN = 280,
+            TransportNotifications = 285,
+            CautionMoneyAdjustmentAmount = 287,
+            InauguralCertificate = 288,
+            PendingFeeStatementForAllAcademicsPPSN = 290,
+            ParentOccupationDetails = 293,
+            StudentFinalProgressReportMNS = 296,
+            StudentBonafideCertificateVPMCPS = 297,
+            StudentFeeConsolidatedDetails = 302,
+            FeeReconciliationReportPPSH = 308,
+            ExportFeeDetailsSNS = 311,
+            ExamwiseMarkDetails = 313,
+            ExportStudentMonthlyStatus = 316,
+            ExportStudentsReceiptsDetails = 314,
+            CAReconsolidationDetails = 318,
+            StudentPendingFeeReminder = 320,
+            ProvidentFundOfSalaryDifference = 139,
+            TaskDetails = 102,
+            InternalFee = 80,
+            CCEReport = 135,
+            CCEReportGrade = 238,
+            PrelimResultSheet = 233,
+            MissingAttendanceReport = 67,
+            FinalReportJPS = 160,
+            FinalReportGSS = 162,
+            ExamResultSS = 111,
+            ExamResultSTSS9Std = 203,
+            UserRolewiseBookIssuedUsers = 109,
+            ResultSheet = 136,
+            AnnualConsolidatedUnitTestSVNP = 227,
+            AnnualConsolidatedSNS = 189,
+            AnnualConsolidatedSubTypeSNS = 306,
+            StudentIdentityCards = 85,
+            AdditionalFeeTypePaymentDetails = 133,
+            NetbankingReport = 72,
+            StandardwiseConcessionReport = 46,
+            FeeReconciliationReport = 276,
+            TransportReadingAllocation = 176,
+            UserRolewiseTravellerDetails = 107,
+            StopwiseTransportDetails = 105,
+            ClasswiseExamPerformance = 305,
+            StudentAnnualAttendance = 43,
+            ExamResultSNS = 15,
+            StaffBirthday = 141,
+            PendingFeeDetails = 70,
+
+            // Reports skipped from IsReportEmpty in SchoolReportUI.aspx.cs btnDisplayReport_Click
+            // (ids not present in BasicRPTBasedReports / DatasetBasedReports earlier).
+            MusterReport = 8,
+            BonafideCertificateSS = 117,
+            BonafideCertificateJOS = 193,
+            BonafideCertificateTBS = 264,
+            DynamicPendingFeeReport = 267,
+            UserPayrollDetails = 294,
+            UserPayrollSalaryDetails = 298,
+            StudentFeeDetails = 300,
+            TestConsolidatedReport = 303,
+            TestTypeExamResult = 304,
+            StudentYearwisePendingFeeCountDetails = 325,
+            LeaveApprovalDetails = 332,
+            FirstThreeToppers = 40,
+            ClasswiseStudentsList = 1,
+            DailyLecturesPerTeacher = 37,
+            SchoolTimetable = 44,
+            FreeTeacherslistforaweek = 48,
+            TeacherwiseAssignedClassSubject = 10,
+            TestwiseSubjectToppers = 323,
+            CLassTeacherList = 34,
+            ClasswiseSubjectTeacher=9,
+            IncomeTaxReconciliationStatement=55,
+            StandardwiseDetailFeeCollection=28,
+            ClasswisePostDatedChequeDetails = 61,
+            SubjectToppers=65,
+            StandardwiseFeeCollection=19,
+			StudentPayableDetails=59
+        }
+
+        private enum ReportCategory
+        {
+            /// <summary>Standard Crystal Report (parameter / record selection formula based).</summary>
+            Standard,
+            /// <summary>Crystal Report with DataSet (BL method provides data).</summary>
+            DataSet
+        }
+
+        /// <summary>
+        /// Thrown for invalid client input. The message is written by this service and is safe to return to the client.
+        /// </summary>
+        private class InvalidReportParameterException : Exception
+        {
+            public InvalidReportParameterException(string asMessage) : base(asMessage) { }
         }
 
         // Report ids below match the string report id constants used by

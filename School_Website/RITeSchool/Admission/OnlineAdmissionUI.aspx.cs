@@ -641,6 +641,18 @@ public partial class OnlineAdmissionUI : SchoolBase
                 else
                     lblTotalformsCount.Text = "-";
 
+                if (ConfigurationManager.AppSettings["SchoolId"].ToInt() == Constants.SchoolId.PPSN.ToInt())
+                {
+                    Label lblStdName = oCurrentItem.FindControl("StdName") as Label;
+
+                    if (lblStdName.Text.ToUpper() == "NURSERY")
+                    {
+                        Label lblNote = oCurrentItem.FindControl("lblNote") as Label;
+                        lblNote.Text = "  (Admission open for all)";
+                        lblNote.ForeColor = System.Drawing.Color.Red;
+                    }
+                }
+
                 if (oDataRowView["RemainingformsCount"].ToInt() == -1 && // If RemainingFormsCount == -1, it means forms are unlimited, hence we do not close it.
                         ((oDataRowView["FormCloseDate"] != DBNull.Value && DateTime.Now >= oDataRowView["FormCloseDate"].ToDateTime()) // When form close date has past the current date.
                             )) // When forms remaining count is 0)
@@ -1204,6 +1216,11 @@ public partial class OnlineAdmissionUI : SchoolBase
         {
             trNextYear.Visible = oDataTable.Rows.Count > 0;
         }
+        if (ConfigurationManager.AppSettings["SchoolId"].ToInt() == Constants.SchoolId.VPMCPS.ToInt())
+        {
+            spnNextYearLabel.InnerText = "Standard selection for admission application for year 2027-28";
+        }
+
 
         //if (oDataTable.Rows.Count > 0)
         //   // Session[Constants.S_SESSION_CURRENT_ACADEMIC_YEAR_ID] = oDataTable.Rows[0]["Academic_Year_Id"]; //

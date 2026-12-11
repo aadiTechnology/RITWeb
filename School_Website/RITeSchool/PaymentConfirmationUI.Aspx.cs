@@ -499,18 +499,45 @@ public partial class PaymentConfirmationUI : SchoolBase
                 List<PaymentGateWayDetails> lstPaymentGateWayDetails = NetBankingPaymentTransactionsBL.GetPaymentGatewayDetails(sFeeIds, iScStudentId, hidSelectedFeeTypes.Value, iNxtAcYearId, IsOnlineInternalFee);
                 if (miGatewayId == Constants.PaymentGateways.TPSL.ToInt())
                 {
-                    // This code will execute for TPSL gateway.
-                    TPSLPGRequestData oTPSLPGRequestData = new TPSLPGRequestData(sReturnURL);
-                    string strMsg = oTPSLPGRequestData.GetQueryString(IsOnlineAdmissionFee,sPayAmt, iTransactionID, sBankId);
-                    Session.Add(Constants.S_GATEWAY, Constants.PaymentGateways.TPSL);
-                    AddMessageToRequest("TransactionRequestMessage", strMsg);
-                    if (!strMsg.IsNullOrEmpty())
-                    {
-                        string netBankingRequestURL = ConfigurationManager.AppSettings["NetBankingRequestURL"];
-                        Response.Redirect(netBankingRequestURL + "?msg=" + strMsg, false);
-                    }
-                    else
+                    #region -- OLD TPSL GATEWAY CODE (commented out for dummy gateway) --
+                    //// This code will execute for TPSL gateway.
+                    //TPSLPGRequestData oTPSLPGRequestData = new TPSLPGRequestData(sReturnURL);
+                    //string strMsg = oTPSLPGRequestData.GetQueryString(IsOnlineAdmissionFee,sPayAmt, iTransactionID, sBankId);
+                    //Session.Add(Constants.S_GATEWAY, Constants.PaymentGateways.TPSL);
+                    //AddMessageToRequest("TransactionRequestMessage", strMsg);
+                    //if (!strMsg.IsNullOrEmpty())
+                    //{
+                    //    string netBankingRequestURL = ConfigurationManager.AppSettings["NetBankingRequestURL"];
+                    //    Response.Redirect(netBankingRequestURL + "?msg=" + strMsg, false);
+                    //}
+                    //else
+                    //    throw new ApplicationException("Error occured while processing your transaction. Please try again.");
+                    #endregion -- OLD TPSL GATEWAY CODE (commented out for dummy gateway) --
+
+                    // NEW DUMMY TPSL GATEWAY CODE.
+                    // Pass the transaction details to the dummy TPSL gateway page as a single
+                    // encrypted query string. Only URL-parameter encryption is used; no checksum
+                    // or other verification is required for the dummy flow.
+                    PaymentGateWayDetails oPaymentGateWayDetails = lstPaymentGateWayDetails.Where(a => a.GatewayId == Constants.PaymentGateways.TPSL.ToInt()).FirstOrDefault();
+                    if (oPaymentGateWayDetails == null || oPaymentGateWayDetails.NetBankingUrl.IsNullOrEmpty())
                         throw new ApplicationException("Error occured while processing your transaction. Please try again.");
+
+                    // The school page the dummy gateway returns the response to.
+                    string sTPSLReturnUrl = sReturnURL + "PaymentStatusUI.Aspx";
+
+                    // MerchantId is only echoed back by the dummy; not verified. Use the sub-merchant id.
+                    string sMerchantId = (IsOnlineAdmissionFee ? Settings.AdmissionFormSubmerchantID : Settings.StudentFeesSubmerchantID);
+
+                    string sTPSLQueryString = "TransactionId=" + iTransactionID
+                        + "&Amount=" + sPayAmt
+                        + "&BankId=" + sBankId
+                        + "&MerchantId=" + sMerchantId
+                        + "&ReturnUrl=" + sTPSLReturnUrl;
+
+                    Session.Add(Constants.S_GATEWAY, Constants.PaymentGateways.TPSL);
+
+                    string sEncryptedQueryString = CommonUtility.EncryptQuerystring(sTPSLQueryString);
+                    Response.Redirect(oPaymentGateWayDetails.NetBankingUrl + "?" + sEncryptedQueryString, false);
                 }
                 else if (miGatewayId == Constants.PaymentGateways.AxisBank.ToInt())
                 {
@@ -1473,7 +1500,15 @@ public partial class PaymentConfirmationUI : SchoolBase
         if (Session[S_LATEFEEREMARKS] != null)
             hidLateFeeRemarks.Value = Session[S_LATEFEEREMARKS].ToString();
         if (Session["PendingFeeTransactionId"] != null)
-            hidPendingTransactionId.Value = Session["PendingFeeTransactionId"].ToString();
+        {
+            if (hidTransactionFrom.Value == S_ADMISSION)
+            {
+                Session["PendingFeeTransactionId"] = null;
+                hidPendingTransactionId.Value = Constants.S_ZERO;
+            }
+            else
+                hidPendingTransactionId.Value = Session["PendingFeeTransactionId"].ToString();
+        }
     }
 
     private int GetPersistedLateFeeAmount()

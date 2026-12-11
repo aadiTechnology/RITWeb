@@ -1,0 +1,364 @@
+/* ============================================================================
+   AdmissionFormStudentDetails.css
+   Scoped, laptop-friendly layout for AdmissionFormStudentDetails.aspx ONLY.
+
+   ALL rules are namespaced under ".admFormResponsive" (added to the page's
+   outer container div) so nothing leaks to other pages that share the same
+   class names from the global Styles2.css.
+
+   Goals:
+     - Fit cleanly on a standard laptop (~1366px) with no horizontal scroll.
+     - On larger screens keep the same laptop look: cap + center the form.
+     - Preserve the existing theme (Verdana/Arial, blue section headers,
+       #ffffa0 yellow mandatory highlight, pink collapsible titles, fonts).
+     - No functional change: this file only affects presentation.
+   ============================================================================ */
+
+/* ---- Task 1: cap + center the form, predictable box sizing --------------- */
+.admFormResponsive {
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.admFormResponsive,
+.admFormResponsive * {
+    box-sizing: border-box;
+}
+
+/* ---- Soft page background behind the centered form ----------------------
+   The form is centered with a max-width, so on wide screens the left/right
+   edges showed the master page's white canvas. The white comes from the
+   master page's <body> and its bgcolor="#FFFFFF" wrapper cells, which live
+   OUTSIDE the .admFormResponsive scope. This stylesheet is loaded ONLY on this
+   page, so tinting body / those wrapper cells here affects this page alone and
+   fills the white strips with a soft, professional blue-gray that ties into
+   the blue section headers. (CSS background-color overrides the legacy HTML
+   bgcolor attribute.) */
+body {
+    background-color: #eef2f7;
+}
+
+/* The master page wraps content in <td bgcolor="#FFFFFF">; repaint those with
+   the same soft tone so the side areas aren't white. Targeted by attribute so
+   only the chrome cells are affected, not form fields. */
+td[bgcolor="#FFFFFF"],
+td[bgcolor="#ffffff"] {
+    background-color: #eef2f7;
+}
+
+/* Keep the form itself reading as a clean white "sheet" floating on the soft
+   background. The real form panel is #nifty (was light gray #efefef); make it
+   a crisp white surface with a soft border + subtle shadow so it stands out
+   against the blue-gray canvas. */
+.admFormResponsive #nifty {
+    background-color: #ffffff;
+    border: 1px solid #dde4ee;
+    border-radius: 4px;
+    padding: 10px 12px;
+    box-shadow: 0 1px 3px rgba(60, 80, 110, 0.08);
+}
+
+/* ---- Task 2: make outer + section tables fit the available width --------- */
+/* The form is built from an outer table and several per-section inner tables
+   each declared width="100%". Force them to respect the capped container and
+   lay out fluidly instead of expanding to their fixed-pixel content. */
+.admFormResponsive #nifty > table,
+.admFormResponsive #nifty table[width="100%"] {
+    width: 100%;
+    max-width: 100%;
+    table-layout: auto;
+}
+
+/* Make sure the form panel never forces horizontal overflow. (Its white sheet
+   surface + border are set in the page-background section above.) */
+.admFormResponsive #nifty {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+/* Tame the rigid inline label-cell widths (style="width:250px"/"300px").
+   The original fixed widths plus table-layout:auto caused the label column to
+   over-reserve space, pushing inputs far to the right with a big empty gap
+   between label and field. Pin label columns to a tight, consistent width so
+   the data cell follows immediately after the label. */
+.admFormResponsive td[style*="width: 250px"],
+.admFormResponsive td[style*="width:250px"],
+.admFormResponsive td[style*="width: 225px"],
+.admFormResponsive td[style*="width:225px"],
+.admFormResponsive td[style*="width: 230px"],
+.admFormResponsive td[style*="width:230px"] {
+    width: 210px;
+    max-width: 210px;
+}
+
+/* The first data column carried an inline width:300px which, combined with the
+   label column, reserved ~550px before the control even started. Let it size
+   to content instead so fields sit right next to their labels. */
+.admFormResponsive td[style*="width: 300px"],
+.admFormResponsive td[style*="width:300px"] {
+    width: auto;
+    max-width: 100%;
+}
+
+/* Fix the invisible spacer-image row at the top of the form: its first cell
+   is style="width:225px" with a 150px spacer gif, and it silently dictates the
+   whole table's first-column width. Neutralize the spacer so it can't force a
+   wide empty label column. */
+.admFormResponsive img[src*="spacer.gif"] {
+    width: 0 !important;
+    height: 0 !important;
+}
+
+
+
+/* ---- Task 3: normalize input + dropdown widths so rows fit --------------- */
+/* Cap every text input / textarea / select at the column width. This is the
+   key rule that stops the fixed-pixel widths (569px LrgTxtBox, 245px
+   ExLrgTxtBox, inline Width="250px/300px/400px", etc.) from overflowing. */
+.admFormResponsive input[type="text"],
+.admFormResponsive input[type="password"],
+.admFormResponsive textarea,
+.admFormResponsive select {
+    max-width: 100%;
+}
+
+/* Name-row fields (First / Middle / Last). Give them a consistent, compact
+   width that still fits 3 of them + Age + Aadhar on one line at ~1366px. */
+.admFormResponsive .TxtBox,
+.admFormResponsive .TxtBoxMand {
+    width: 130px;
+}
+
+/* Wide single-line fields (school name, previous address, etc.) stay wide
+   but never exceed their column. */
+.admFormResponsive .LrgTxtBox,
+.admFormResponsive .TxtBoxMandLrg {
+    width: 100%;
+    max-width: 560px;
+}
+
+.admFormResponsive .ExLrgTxtBox {
+    width: 240px;
+    max-width: 100%;
+}
+
+.admFormResponsive .TxtBoxMandMid,
+.admFormResponsive .MidTxtBox,
+.admFormResponsive .MidCombo {
+    width: 200px;
+    max-width: 100%;
+}
+
+.admFormResponsive .SmlTxtBox,
+.admFormResponsive .SmlCombo {
+    width: 120px;
+    max-width: 100%;
+}
+
+/* Age boxes carry an inline Width="50px"; keep them compact regardless. */
+.admFormResponsive #txtMAge,
+.admFormResponsive #txtFAge {
+    width: 50px;
+}
+
+/* Dropdowns (rendered as <select>) stay within their column but keep enough
+   width to show their option text. Higher specificity than the .TxtBox text
+   rule above, so combos aren't squeezed to the 130px text-field width. */
+.admFormResponsive select.TxtBox,
+.admFormResponsive select.TxtBoxMand,
+.admFormResponsive select.MidCombo {
+    width: 180px;
+    max-width: 100%;
+}
+
+/* ---- Task 4: let the Aadhar "confirm" block wrap to the next line -------- */
+/* Applied to the inner cell that holds the "Confirm If Name As Per Aadhar?"
+   radio group + "Name as per Aadhar Card" field + upload (Student/Mother/
+   Father). The inner table is turned into a flex row that wraps when space
+   runs out, so the group drops below the name fields instead of overflowing. */
+/* Only the DIRECT child table of the wrapper cell becomes a wrapping flex row.
+   Nested tables inside it (e.g. the upload + hint sub-table) are left as
+   normal tables so their internal rows stay stacked. */
+.admFormResponsive .aadharConfirmBlock > table,
+.admFormResponsive .aadharConfirmBlock > table > tbody {
+    display: block;
+    width: 100%;
+}
+
+.admFormResponsive .aadharConfirmBlock > table > tbody > tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100%;
+}
+
+/* Direct cells of that flex row: align their content to a common baseline so
+   the label text, the Yes/No radios and the "Name as per Aadhar Card" field
+   all sit on one line, and drop the nowrap that would otherwise force
+   overflow. */
+.admFormResponsive .aadharConfirmBlock > table > tbody > tr > td {
+    white-space: nowrap;
+    vertical-align: middle;
+    padding-left: 0;
+}
+
+/* Radio lists rendered with RepeatLayout="Flow" use float:left via .ClsLabel;
+   neutralize the float and keep the options inline with the question, with a
+   clear gap between the "Yes" and "No" choices. */
+.admFormResponsive .aadharConfirmBlock .ClsLabel {
+    float: none;
+    display: inline-block;
+    padding-left: 2px;
+    padding-right: 16px;
+    vertical-align: middle;
+}
+
+/* Keep the radio input and its label vertically aligned to the text, with a
+   little breathing room between the bullet and its "Yes"/"No" text. */
+.admFormResponsive .aadharConfirmBlock input[type="radio"] {
+    vertical-align: middle;
+    margin: 0 4px 0 0;
+}
+
+/* Align the "Name as per Aadhar Card" text field with the label baseline. */
+.admFormResponsive .aadharConfirmBlock .ExLrgTxtBox {
+    vertical-align: middle;
+}
+
+/* ---- Keep the upload hint beside the file-upload control, not below it ----
+   Student block: the hint "(Supports only .PDF ...)" lives in a SECOND row of
+   the nested upload sub-table, which forced it onto the next line. Flatten
+   that nested sub-table so the upload cell and the hint cell flow inline on
+   one row, placing the hint right after the Browse control. */
+.admFormResponsive .aadharConfirmBlock table table,
+.admFormResponsive .aadharConfirmBlock table table > tbody {
+    display: inline-block;
+    vertical-align: middle;
+    width: auto;
+}
+
+.admFormResponsive .aadharConfirmBlock table table > tbody > tr {
+    display: inline;
+}
+
+.admFormResponsive .aadharConfirmBlock table table > tbody > tr > td {
+    display: inline;
+    white-space: normal;
+}
+
+/* Mother/Father blocks: the hint is in the SAME cell as the upload but after a
+   <br/>, which pushes it to the next line. Hide that <br/> so the hint sits
+   inline right after the upload control. */
+.admFormResponsive .aadharConfirmBlock td > br {
+    display: none;
+}
+
+/* Give the inline hint a little left gap from the upload control and keep its
+   small gray styling. */
+.admFormResponsive .aadharConfirmBlock .LblSmlGray {
+    margin-left: 8px;
+    white-space: normal;
+}
+
+/* ---- Task 5: spacing, alignment, readability (theme preserved) ----------- */
+/* Vertical rhythm for the field rows without changing fonts/colors. */
+.admFormResponsive .TxtNormal {
+    vertical-align: top;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+/* ---- Tighten the name blocks (Student / Mother / Father) ------------------
+   Each name block is an inner table with a row of input boxes followed by a
+   centered caption row "(First Name) (Middle Name) (Last Name) (Aadhar ...)".
+   The generic 3px top/bottom padding plus the input's own box made the gap
+   between the inputs and their captions too tall. Collapse that spacing so the
+   caption sits snugly under its field. Scoped to the centered caption cells so
+   only these name tables are affected. */
+.admFormResponsive td[colspan="3"] table td.TxtNormal[align="center"] {
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 1.1;
+}
+
+/* Remove the small default gap under the input row of the name tables so the
+   caption row hugs the inputs. */
+.admFormResponsive td[colspan="3"] table td.TxtNormal[align="center"] input[type="text"] {
+    margin-bottom: 1px;
+    vertical-align: bottom;
+}
+
+/* Keep the blue section header underline tidy edge-to-edge. */
+.admFormResponsive .TextNormalB.borderBtm,
+.admFormResponsive .HeadTxtBWOPadding.borderBtm {
+    padding-bottom: 4px;
+}
+
+/* ---- Group separation: turn each section header into a spaced title band --
+   Every logical group (Student Details, Parent's Details, Student Other
+   Details, Last School Details, Preference of Admission, Address Details,
+   Additional Details, Student Health Details) begins with a
+   <td class="TextNormalB borderBtm" colspan="4"> header row. Styling that
+   header cell gives each group a clear "title bar" plus space above it, so the
+   groups read as separate blocks WITHOUT any bordered box.
+
+   This is safe under the code-behind's conditional hiding: a section whose
+   header row is server-hidden (e.g. Preference of Admission for SNS/SPS/PPSH/
+   DPIS) simply never emits this cell, so no empty band or stray gap appears.
+   Nothing is wrapped in a container that could render empty. */
+.admFormResponsive td.TextNormalB.borderBtm {
+    /* Subtle light band that complements the existing blue bold text.
+       Theme colors preserved: text stays .TextNormalB blue, bottom border
+       stays from .borderBtm. */
+    background-color: #eef4fb;
+    border-bottom: 2px solid #c9d9ec;
+    padding: 6px 0px;
+    /* Clear space ABOVE each header so every group starts a new block. The
+       top border is colored to match the white #nifty sheet so it reads as
+       blank separation space, not a visible strip. */
+    border-top: 18px solid #ffffff;
+    width: 100%;
+    /* Font family/weight/color unchanged; just a touch of letter tracking. */
+    letter-spacing: .2px;
+}
+
+/* Balance spacing above the Save & Next button area (last cell is centered
+   TxtNormal holding hidden fields + the button). */
+.admFormResponsive td.TxtNormal[align="center"] {
+    padding-top: 10px;
+}
+
+/* Multiline address / notes textareas: allow them to use the column width
+   up to a readable cap, overriding the inline Width="200px"/"400px". */
+.admFormResponsive textarea {
+    width: 100%;
+    max-width: 420px;
+    resize: vertical;
+}
+
+/* Collapsible panels (Additional Details, Health Details) and their inner
+   tables must also stay within the capped width. */
+.admFormResponsive .CollapsTitle,
+.admFormResponsive .CollapsedTitle {
+    width: 100%;
+}
+
+/* Guard against any stray element widening the page on large screens. */
+.admFormResponsive img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Keep the student photo preview at its intended fixed size (it sets explicit
+   Height/Width in markup); don't let the generic img rule shrink it oddly. */
+.admFormResponsive #imgPhoto {
+    width: 119px;
+    height: 151px;
+    max-width: none;
+}
+
+.radio-spacing label {
+    margin-right: 10px;
+}

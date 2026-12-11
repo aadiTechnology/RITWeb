@@ -12,6 +12,7 @@ using System.Data.SqlClient;
 using Utility;
 using System.Collections.Generic;
 using SchoolEntities;
+using System.Linq;
 
 namespace DataCommunicator
 {
@@ -906,6 +907,21 @@ namespace DataCommunicator
             }
         }
 
+        public static DataSet GetDetailsForPrePrimaryPioneerTerm1Report(int aiSchoolId, int aiAcademicYearId, int aiStdId, int aiDivId, int aiStudentId, int aiTermId, bool abIsFromReportScreen)
+        {
+            using (var oSQLServerDbUtility = new SQLServerDbUtility())
+            {
+                oSQLServerDbUtility.AddParameter("School_Id", aiSchoolId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("Academic_Year_Id", aiAcademicYearId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("Standard_Id", aiStdId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("Division_Id", aiDivId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("Student_Id", aiStudentId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("Term_Id", aiTermId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("IsFromReportScreen", abIsFromReportScreen, SqlDbType.Bit);
+                return oSQLServerDbUtility.ExecuteStoredProcedureAndGetDataSet("usp_GetProgressReportForPrePrimaryPioneer");
+            }
+        }
+
         public static DataSet GetDetailsForHolisticReportFor6To8PPSHStd(int aiSchoolId, int aiAcademicYearId, int aiStdId, int aiDivId, int aiStudentId, int aiTermId, bool abIsFromReportScreen)
         {
             using (var oSQLServerDbUtility = new SQLServerDbUtility())
@@ -975,6 +991,76 @@ namespace DataCommunicator
                 }
             }
             return sReportFilePath;
+        }
+
+        public static string GetUsedVwOrUSPName(int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId)
+        {
+            string sUSPOrViewName = string.Empty;
+            using (SQLServerDbUtility oSQLServerDbUtility = new SQLServerDbUtility())
+            {
+                oSQLServerDbUtility.AddParameter("SchoolId", aiSchoolId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("AcademicYearId", aiAcademicYearId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("ReportId", aiReportId, SqlDbType.Int);
+                oSQLServerDbUtility.AddParameter("LoginUserId", aiLoginUserId, SqlDbType.Int);
+                using (SqlDataReader oReader = oSQLServerDbUtility.ExecuteStoredProcedureAndGetresult("usp_GetStoredProcedureOrViewName"))
+                {
+                    if (oReader.Read())
+                        sUSPOrViewName = oReader["UsedVwOrUSPList"].ToString();
+                }
+            }
+            return sUSPOrViewName;
+        }
+
+        public static bool CheckIsRecordExists(List<ParameterPair> aoParameterPairs, int aiSchoolId, int aiAcademicYearId, int aiReportId, int aiLoginUserId, string asRecordSelectionFormula)
+        {
+            string sUSPOrViewName = GetUsedVwOrUSPName(aiSchoolId, aiAcademicYearId, aiReportId, aiLoginUserId);
+
+            using (SQLServerDbUtility oSQLServerDbUtility = new SQLServerDbUtility())
+            {
+                if (string.IsNullOrEmpty(asRecordSelectionFormula))
+                {
+                    List<string> mlstBasicParams = new List<string> { "SchoolName", "AcademicYear", "Organisation Name" };
+                    
+                    aoParameterPairs.Where(pp => !mlstBasicParams.Contains(pp.Name)).ToList().ForEach(pp =>
+                    {
+                        oSQLServerDbUtility.AddParameter(pp.Name, pp.Value, GetSqlDbType(pp.Value));
+                    });
+
+                    DataSet oDS = oSQLServerDbUtility.ExecuteStoredProcedureAndGetDataSet(sUSPOrViewName);
+                    if (oDS != null && oDS.Tables.Count > 0 && oDS.Tables[0].Rows.Count > 0)
+                        return true;
+                    else
+                        return false;
+                }
+                else
+                {
+                    asRecordSelectionFormula = asRecordSelectionFormula.Replace("{", string.Empty).Replace("}", string.Empty);
+                    string sStatement = "SELECT TOP 1  1 FROM " + sUSPOrViewName + " WHERE " + asRecordSelectionFormula;
+                    int iCount = oSQLServerDbUtility.PerformIntQueryOnSqlServer(sStatement);
+                    if (iCount > 0)
+                        return true;
+                    else
+                        return false;
+                }
+            }
+        }
+
+        public static SqlDbType GetSqlDbType(string value)
+        {
+            DateTime dateValue;
+
+            if (DateTime.TryParse(value, out dateValue))
+            {
+                string[] sData = value.Split(' ');
+                string[] sData1 = value.Split('-');
+
+                if(sData.Length == 3 || sData1.Length == 3)
+                    return SqlDbType.DateTime;
+                else
+                    return SqlDbType.NVarChar;
+            }
+
+            return SqlDbType.NVarChar;
         }
     }
 }

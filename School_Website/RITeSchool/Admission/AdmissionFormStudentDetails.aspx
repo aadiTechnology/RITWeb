@@ -8,9 +8,10 @@
 <%@ Register Assembly="eWorld.UI.Compatibility, Version=2.0.6.2393, Culture=neutral, PublicKeyToken=24d65337282035f2"
     Namespace="eWorld.UI.Compatibility" TagPrefix="cc1" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="MainBody" runat="Server">
+    <link rel="stylesheet" type="text/css" href="../styles/AdmissionFormStudentDetails.css?v=1" />
     <script src="../PopCalendar2008/PopCalendarAjaxNet.js" type="text/javascript"></script>
     <script src="../PopCalendar2008/PopCalendarFunctionsAjaxNet.js" type="text/javascript"></script>
-    <div style="width: 97%" align="center">
+    <div style="width: 97%" align="center" class="admFormResponsive">
         <div id="divAdmissionSteps" runat="server">
             <table>
                 <tr>
@@ -74,7 +75,7 @@
                                             Display="None" ErrorMessage="Academic Year should be selected." Operator="NotEqual"
                                             ValueToCompare="0" CssClass="ClsLabel"></asp:CompareValidator>
                                     </td>
-                                    <td class="TxtNormal" align="left" style="font-size: 10pt; width: 250px;">
+                                    <td class="TxtNormal" align="left" style="font-size: 10pt; width: 260px;">
                                         Admission sought for:&nbsp;
                                     </td>
                                     <td align="left">
@@ -99,55 +100,374 @@
                                             </asp:UpdatePanel>--%>
                                     </td>
                                 </tr>
+                                <tr>
+                                    <td align="left" class="TextNormalB borderBtm" colspan="4" style="height: 15px">
+                                        Student Details
+                                    </td>
+                                </tr>
                                 <tr id="tr1">
-                                    <td align="left" class="TxtNormal" valign="top" style="font-size: 10pt">
+                                    <td align="left" class="TxtNormal" valign="top" style="font-size: 10pt; white-space: nowrap;">
                                         Student's Name:&nbsp;
                                     </td>
                                     <td align="left" colspan="3">
                                         <table align="left" cellpadding="0" cellspacing="1">
                                             <tr>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtSLastName" MaxLength="50" onblur="formatName(this)"
-                                                        onkeypress="return AllowOnlyNameFormat(event)" />
-                                                    <asp:CustomValidator ID="cstLastName" Display="None" runat="server" CssClass="ClsMdtStar"
-                                                        ClientValidationFunction="ValidateStudentName" ErrorMessage=""></asp:CustomValidator>
-                                                    <asp:RequiredFieldValidator ID="reqValStudLastName" runat="server" Enabled="false"
-                                                        ErrorMessage="Student's Last Name should not be blank." CssClass="ClsMdtStar"
-                                                        Display="None" ControlToValidate="txtSLastName"></asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBoxMand" ID="txtSName" MaxLength="50" BackColor="#ffffa0"
-                                                        onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
-                                                    <asp:RequiredFieldValidator ID="reqSName" runat="server" ErrorMessage="Student's First Name should not be blank."
-                                                        Display="None" ControlToValidate="txtSName"></asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFahterName" MaxLength="50" onblur="formatName(this)"
-                                                        onkeypress="return AllowOnlyNameFormat(event)" />
-                                                    <asp:CustomValidator ID="cstValMiddleName" Display="None" runat="server" CssClass="ClsMdtStar"
-                                                        ClientValidationFunction="ValidateMiddleName" ErrorMessage="" Enabled="false"></asp:CustomValidator>
+                                                <td valign="top">
+                                                    <table cellpadding="0" cellspacing="1">
+                                                        <tr>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBoxMand" ID="txtSName" MaxLength="50" BackColor="#ffffa0"
+                                                                    onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
+                                                                <asp:RequiredFieldValidator ID="reqSName" runat="server" ErrorMessage="Student's First Name should not be blank."
+                                                                    Display="None" ControlToValidate="txtSName"></asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFahterName" MaxLength="50" onblur="formatName(this)"
+                                                                    onkeypress="return AllowOnlyNameFormat(event)" />
+                                                                <asp:CustomValidator ID="cstValMiddleName" Display="None" runat="server" CssClass="ClsMdtStar"
+                                                                    ClientValidationFunction="ValidateMiddleName" ErrorMessage="" Enabled="false"></asp:CustomValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBox" ID="txtSLastName" MaxLength="50" onblur="formatName(this)"
+                                                                    onkeypress="return AllowOnlyNameFormat(event)" />
+                                                                <asp:CustomValidator ID="cstLastName" Display="None" runat="server" CssClass="ClsMdtStar"
+                                                                    ClientValidationFunction="ValidateStudentName" ErrorMessage=""></asp:CustomValidator>
+                                                                <asp:RequiredFieldValidator ID="reqValStudLastName" runat="server" Enabled="false"
+                                                                    ErrorMessage="Student's Last Name should not be blank." CssClass="ClsMdtStar"
+                                                                    Display="None" ControlToValidate="txtSLastName"></asp:RequiredFieldValidator>
+                                                            </td>
+                                                             <td valign="top" style="padding-left: 4px;">
+                                                                <table cellpadding="0" cellspacing="1">
+                                                                    <tr>
+                                                                        <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                            <asp:TextBox ID="txtAadharCardNo" runat="server" CssClass="TxtBox" MaxLength="12"
+                                                                                onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
+                                                                                onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
+                                                                                ondrop="event.returnValue=false" />
+                                                                            <asp:CustomValidator ID="cstAadharCard" runat="server" ClientValidationFunction="ValidateAadharCard"
+                                                                                Display="None" ValidateEmptyText="true" ControlToValidate="txtAadharCardNo"></asp:CustomValidator>
+                                                                            <asp:CustomValidator ID="cstValDuplicateAadharNo" runat="server" Display="None"
+                                                                                ClientValidationFunction="ValidateDuplicateAadharNumbers" OnServerValidate="DuplicateAadharNumbers_ServerValidate"
+                                                                                ErrorMessage="Student and Father Aadhaar Card Number should not be same."></asp:CustomValidator>
+                                                                            <asp:CustomValidator ID="cstValDuplicateAadharName" runat="server" Display="None"
+                                                                                ClientValidationFunction="ValidateDuplicateAadharNames" OnServerValidate="DuplicateAadharNames_ServerValidate"
+                                                                                ErrorMessage="Student and Father Name on Aadhaar Card should not be same."></asp:CustomValidator>
+                                                                        </td>
+                                                                    </tr>
+                                                               </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(First Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Middle Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Last Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Aadhaar Card Number)</td>
+                                                       </tr>
+                                                          <tr runat="server" id="trAadharNameNote">
+                                                            <td colspan="3" align="center">
+                                                                <span class="LblSmlGray" id="spnAadharNameNote" runat="server">----------------------------As per student Birth Certificate / Aadhaar Card----------------------------</span>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
                                                 </td>
                                             </tr>
+                                              <tr id="trAadharNote" runat="server">                                               
+                                                 <td class="TxtNormal aadharConfirmBlock" align="left" style="font-size: 10pt;">
+                                                     <table cellpadding="0" cellspacing="1">
+                                                        <tr>
+                                                            <td id="tdStudentAadharConfirmLabel" runat="server">
+                                                                <span>Confirm If Name As Per Aadhaar?</span>
+                                                            </td>
+                                                            <td id="tdStudentAadharConfirm" runat="server" class="TxtNormal" align="left" style="font-size: 10pt; white-space: nowrap;">
+                                                                
+                                                                <asp:RadioButtonList ID="rdoStudentNameAsPerAadhar"  runat="server" RepeatDirection="Horizontal" RepeatLayout="Flow" CssClass="ClsLabel radio-spacing" style="display:inline;"  onclick="ApplyAadharNameConfirmation();">
+                                                                    <asp:ListItem Text="Yes" Value="1"></asp:ListItem>
+                                                                    <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                                                                </asp:RadioButtonList>
+                                                                <asp:CustomValidator
+                                                                    ID="cstValStudentNameAsPerAadhar"  runat="server" Display="None"  ValidateEmptyText="true" ClientValidationFunction="ValidateStudentNameAsPerAadhar"   OnServerValidate="StudentNameAsPerAadhar_ServerValidate"
+                                                                    ErrorMessage="Name on Aadhaar Card should not be blank.">
+                                                                </asp:CustomValidator>
+                                                            </td>
+                                                             <td class="TxtNormal" align="left"  style="font-size: 10pt; padding-left: 8px; white-space: nowrap;"> 
+                                                                  <asp:Label ID="lblStudentNameOnAadhar" runat="server" Text="Name as per Aadhaar Card :" />&nbsp;
+                                                               <asp:TextBox ID="txtNameOnAadharCard" runat="server" CssClass="ExLrgTxtBox" MaxLength="150"  onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
+                                                                <asp:RequiredFieldValidator  ID="reqValNameAsPerAadhar" runat="server" ErrorMessage="Name on Aadhaar Card should not be blank." ControlToValidate="txtNameOnAadharCard"  Display="None" Enabled="false"> </asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="left"style="font-size: 10pt; padding-left: 8px;">
+                                                                <table cellpadding="0" cellspacing="1">
+                                                                    <tr>
+                                                                        <td class="TxtNormal" align="left"  style="font-size: 10pt;" id="tdAadharHeader"  runat="server">
+                                                                            <asp:Label ID="lblAadharCard"  runat="server"></asp:Label>
+                                                                        </td>
+                                                                        <td class="TxtNormal" align="left" style="font-size: 10pt;" id="tdAadharData"  runat="server">
+                                                                            <asp:FileUpload ID="FilUpImg" runat="server"  CssClass="LrgTxtBox"   ViewStateMode="Inherit" Width="200px" />
+                                                                            <asp:ImageButton ID="btnView1" runat="server"  ViewStateMode="Enabled"  CausesValidation="false" ToolTip="View" ImageUrl="../images/iconGridSml_ViewGE.gif" Visible="false" />
+                                                                            <asp:CustomValidator ID="cstValidateFileUpload" runat="server" ControlToValidate="FilUpImg" ClientValidationFunction="FileUploadValidation" OnServerValidate="StudentAadharFile_ServerValidate" Display="None" ValidateEmptyText="True">
+                                                                            </asp:CustomValidator>
+                                                                          <%--  <br/>
+                                                                            <span class="LblSmlGray">(Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type. File size should not exceed 1MB.)</span>--%>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td colspan="4">
+                                                                            <span class="LblSmlGray">
+                                                                                (Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type with size upto 1 MB.)
+                                                                            </span>
+                                                                        </td>
+                                                                  </tr>
+                                                              </table>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                  <tr>
+                                    <td align="left" class="TextNormalB borderBtm" colspan="4" style="height: 15px">
+                                        Parent's Details
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align="left" class="TxtNormal" valign="top" style="font-size: 10pt">
+                                        Mother's Name:
+                                    </td>
+                                      <td align="left" class="TxtNormal" colspan="3" style="font-size: 10pt; vertical-align: top;">                                       
+                                        <table cellpadding="0" cellspacing="1">
                                             <tr>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Last Name)
+                                                <td valign="top">
+                                                    <table cellpadding="0" cellspacing="1">
+                                                        <tr>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBoxMand" ID="txtMName" MaxLength="50" BackColor="#ffffa0"
+                                                                    onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" ViewStateMode="Enabled" />
+                                                                <asp:RequiredFieldValidator ID="reqMName" runat="server" ErrorMessage="Mother's First Name should not be blank."
+                                                                    Display="None" ControlToValidate="txtMName"> </asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBox" ID="txtMHName" MaxLength="50" onblur="formatName(this)"
+                                                                    onkeypress="return AllowOnlyNameFormat(event)" ViewStateMode="Enabled" />
+                                                                <asp:RequiredFieldValidator ID="reqValMotherHName" runat="server" ErrorMessage="Mother's Middle Name should not be blank."
+                                                                    Display="None" ControlToValidate="txtMHName" Enabled="false"> </asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBox" ID="txtMSurname" MaxLength="50" onblur="formatName(this)"
+                                                                    onkeypress="return AllowOnlyNameFormat(event)" ViewStateMode="Enabled" />
+                                                                <asp:CustomValidator ID="cstValidateMotherName" Display="None" runat="server" CssClass="ClsMdtStar"
+                                                                    ClientValidationFunction="ValidateMotherName" ErrorMessage=""></asp:CustomValidator>
+                                                                <asp:RequiredFieldValidator ID="reqValmLastName" runat="server" Enabled="false" ErrorMessage="Mother's Last Name should not be blank."
+                                                                    CssClass="ClsMdtStar" Display="None" ControlToValidate="txtMSurname"></asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td valign="top" style="padding-left: 4px;">
+                                                                <table cellpadding="0" cellspacing="1">
+                                                                    <tr>
+                                                                        <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                            <asp:TextBox runat="server" CssClass="TxtBox" ID="txtMAge" Width="50px" MaxLength="2"
+                                                                                onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
+                                                                                onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
+                                                                                ondrop="event.returnValue=false" />
+                                                                            <asp:RequiredFieldValidator ID="reqValMotherAge" runat="server" ErrorMessage="Mother's age should not be blank." Display="None" Enabled="false" ControlToValidate="txtMAge"></asp:RequiredFieldValidator>
+                                                                            <asp:CompareValidator ID="cmpValMAge" runat="server" 
+                                                                                ErrorMessage="Mother's age should be greater than zero." 
+                                                                                Display="None" Enabled="false" ControlToValidate="txtMAge" Operator="NotEqual" 
+                                                                                Type="Integer" ValueToCompare="0"></asp:CompareValidator>
+                                                                        </td>
+                                                                    </tr>
+                                                             </table>
+                                                         </td>
+                                                            <td valign="top" style="padding-left: 4px;">
+                                                                <table cellpadding="0" cellspacing="1">
+                                                                    <tr>
+                                                                        <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                            <asp:TextBox ID="txtMAadharCardNo" runat="server" CssClass="TxtBoxMand" BackColor="#ffffa0" MaxLength="12"
+                                                                                onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
+                                                                                onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
+                                                                                ondrop="event.returnValue=false" />
+                                                                            <asp:RequiredFieldValidator ID="reqValMAadharCardNo" runat="server" ErrorMessage="Mother's Aadhaar Card Number should not be blank."
+                                                                                Display="None" ControlToValidate="txtMAadharCardNo"></asp:RequiredFieldValidator>
+                                                                            <asp:CustomValidator ID="cstValMAadharCardNo" runat="server" ClientValidationFunction="ValidateOptionalAadharNumber"
+                                                                                Display="None" ValidateEmptyText="true" ControlToValidate="txtMAadharCardNo"
+                                                                                ErrorMessage="Mother's Aadhaar Card Number should be of 12 digits."></asp:CustomValidator>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                       </tr>
+                                                        <tr>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(First Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt" id="tdMotherMiddleName" runat="server">(Husband's Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Last Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Age)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Aadhaar Card Number)</td>
+                                                        </tr>
+                                                        <tr runat="server" id="trMotherAadharName">
+                                                            <td colspan="3" align="center">
+                                                                <span class="LblSmlGray" id="spnMotherAadharName" runat="server">----------------------------As per student Birth Certificate / Aadhaar Card----------------------------</span>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
                                                 </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (First Name)
-                                                </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Middle Name)
+                                             </tr>
+                                            <tr>
+                                                <td class="TxtNormal aadharConfirmBlock" align="left" style="font-size: 10pt" colspan="3">
+                                                    <table cellpadding="0" cellspacing="1">
+                                                        <tr>
+                                                            <td id="tdMotherAadharConfirm" runat="server" class="TxtNormal" align="left" style="font-size: 10pt; white-space: nowrap;">
+                                                                Confirm If Name As Per Aadhaar?
+                                                                <asp:RadioButtonList ID="rdoMotherNameAsPerAadhar" runat="server" RepeatDirection="Horizontal"
+                                                                    RepeatLayout="Flow" CssClass="ClsLabel radio-spacing" style="display:inline;" onclick="ApplyAadharNameConfirmation();">
+                                                                    <asp:ListItem Text="Yes" Value="1"></asp:ListItem>
+                                                                    <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                                                                </asp:RadioButtonList>
+                                                                <asp:CustomValidator ID="cstValMotherNameAsPerAadhar" runat="server" Display="None" ValidateEmptyText="true"
+                                                                    ClientValidationFunction="ValidateMotherNameAsPerAadhar" OnServerValidate="MotherNameAsPerAadhar_ServerValidate"
+                                                                    ErrorMessage="Mother's Name On Aadhaar Card should not be blank."></asp:CustomValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="left" style="font-size: 10pt; padding-left: 8px; white-space: nowrap;">
+                                                                <asp:Label ID="lblMotherNameOnAadhar" runat="server" Text="Name as per Aadhaar Card :" />&nbsp;
+                                                                <asp:TextBox ID="txtMNameOnAadharCard" runat="server" CssClass="ExLrgTxtBox" MaxLength="150" onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
+                                                            </td>
+                                                            <td class="TxtNormal" align="left" style="font-size: 10pt; padding-left: 8px;" id="tdMotherAadharCard" runat="server" visible="false">
+                                                                <span id="tdAadharCardHeaderMother" runat="server" visible="false">Aadhaar Card Scan Copy : </span>
+                                                                <asp:FileUpload ID="flUploadMotherAaadhar" runat="server" ViewStateMode="Enabled" />
+                                                                <asp:ImageButton ID="imgMotherAadhar" runat="server" ViewStateMode="Enabled" CausesValidation="false"
+                                                                    ToolTip="View" ImageUrl="../images/iconGridSml_ViewGE.gif" Visible="false" />
+                                                                <asp:CustomValidator ID="cstValMotherAadharFile" runat="server" ControlToValidate="flUploadMotherAaadhar" OnServerValidate="MotherAadharFile_ServerValidate"
+                                                                    ClientValidationFunction="ValidateMotherAadharFile" Display="None" ValidateEmptyText="True" Enabled="false"></asp:CustomValidator>
+                                                                <asp:HiddenField ID="hidMotherAadharCardFileName" runat="server" Value="" />
+                                                                 <br />
+                                                                 <span class="LblSmlGray">(Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type with size upto 1 MB.)</span>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
                                                 </td>
                                             </tr>
-                                            <tr runat="server" id="trAadharNameNote">
-                                                <td colspan="3">
-                                                  <span id="spnAadharNameNote" runat="server">(Student name as per Birth Certificate / Aadhar Card)</span>
+                                        </table>
+                                    </td>
+                                </tr>
+                               <tr>
+                                    <td align="left" class="TxtNormal" valign="top" style="font-size: 10pt; white-space: nowrap;">
+                                        Father's / Guardian's Name:
+                                    </td>
+                                    <td align="left" class="TxtNormal" colspan="3" style="font-size: 10pt; vertical-align: top;"> 
+                                        <table cellpadding="0" cellspacing="1">
+                                            <tr>
+                                                <td valign="top">
+                                                    <table cellpadding="0" cellspacing="1">
+                                                        <tr>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBoxMand" ID="txtFName" MaxLength="50" BackColor="#ffffa0"
+                                                                    onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
+                                                                <asp:RequiredFieldValidator ID="reqFName" runat="server" ErrorMessage="Father's First Name should not be blank."
+                                                                    Display="None" ControlToValidate="txtFName"> </asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFFatherName" MaxLength="50"
+                                                                    onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
+                                                                <asp:RequiredFieldValidator ID="reqValFatherFName" runat="server" ErrorMessage="Father's Middle Name should not be blank."
+                                                                    Display="None" ControlToValidate="txtFFatherName" Enabled="false"> </asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFSurname" MaxLength="50" onblur="formatName(this)"
+                                                                    onkeypress="return AllowOnlyNameFormat(event)" />
+                                                                <asp:CustomValidator ID="cstValidateFatherName" Display="None" runat="server" CssClass="ClsMdtStar"
+                                                                    ClientValidationFunction="ValidateFatherName" ErrorMessage=""></asp:CustomValidator>
+                                                                <asp:RequiredFieldValidator ID="reqValFLastName" runat="server" Enabled="false" ErrorMessage="Father's / Guardian's Last Name should not be blank."
+                                                                    CssClass="ClsMdtStar" Display="None" ControlToValidate="txtFSurname"></asp:RequiredFieldValidator>
+                                                            </td>
+                                                            <td valign="top" style="padding-left: 4px;">
+                                                              <table cellpadding="0" cellspacing="1">
+                                                                 <tr>
+                                                                    <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                        <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFAge" Width="50px" MaxLength="2"
+                                                                            onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
+                                                                            onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
+                                                                            ondrop="event.returnValue=false" />
+                                                                        <asp:RequiredFieldValidator ID="reqValtxtFAge" runat="server" ErrorMessage="Father's / Guardian's age should not be blank." Display="None" Enabled="false" ControlToValidate="txtFAge"></asp:RequiredFieldValidator>
+                                                                        <asp:CompareValidator ID="compValFAge" runat="server"  ErrorMessage="Father's / Guardian's age should be greater than zero." 
+                                                                            Display="None" Enabled="false" ControlToValidate="txtFAge" Operator="NotEqual"  Type="Integer" ValueToCompare="0"></asp:CompareValidator>
+                                                                    </td>
+                                                                </tr>
+                                                             </table>
+                                                          </td>
+                                                            <td valign="top" style="padding-left: 4px;">
+                                                                <table cellpadding="0" cellspacing="1">
+                                                                    <tr>
+                                                                        <td class="TxtNormal" align="center" style="font-size: 10pt">
+                                                                            <asp:TextBox ID="txtFAadharCardNo" runat="server" CssClass="TxtBoxMand" BackColor="#ffffa0" MaxLength="12"
+                                                                                onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
+                                                                                onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
+                                                                                ondrop="event.returnValue=false" />
+                                                                            <asp:RequiredFieldValidator ID="reqValFAadharCardNo" runat="server" ErrorMessage="Father's Aadhaar Card Number should not be blank."
+                                                                                Display="None" ControlToValidate="txtFAadharCardNo"></asp:RequiredFieldValidator>
+                                                                            <asp:CustomValidator ID="cstValFAadharCardNo" runat="server" ClientValidationFunction="ValidateOptionalAadharNumber"
+                                                                                Display="None" ValidateEmptyText="true" ControlToValidate="txtFAadharCardNo"
+                                                                                ErrorMessage="Father's Aadhaar Card Number should be of 12 digits."></asp:CustomValidator>
+                                                                        </td>
+                                                                    </tr>
+                                                                 </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(First Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt" id="tdFatherMiddleName" runat="server">(Father's Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Last Name)</td>
+                                                            <td class="TxtNormal" align="center" style="font-size: 10pt">(Age)</td>
+                                                             <td class="TxtNormal" align="center" style="font-size: 10pt">(Aadhaar Card Number)</td>
+                                                        </tr>
+                                                        <tr runat="server" id="trFatherAadharName">
+                                                            <td colspan="3" align="center">
+                                                                <span class="LblSmlGray" id="spnFatherAadharName" runat="server">----------------------------As per student Birth Certificate / Aadhaar Card----------------------------</span>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </td>
+                                             </tr>
+                                            <tr>
+                                                <td class="TxtNormal aadharConfirmBlock" align="left" style="font-size: 10pt" colspan="3">
+                                                    <table cellpadding="0" cellspacing="1">
+                                                        <tr>
+                                                            <td id="tdFatherAadharConfirm" runat="server" class="TxtNormal" align="left" style="font-size: 10pt; white-space: nowrap;">
+                                                                Confirm If Name As Per Aadhaar?
+                                                                <asp:RadioButtonList ID="rdoFatherNameAsPerAadhar" runat="server" RepeatDirection="Horizontal"
+                                                                    RepeatLayout="Flow" CssClass="ClsLabel radio-spacing" style="display:inline;" onclick="ApplyAadharNameConfirmation();">
+                                                                    <asp:ListItem Text="Yes" Value="1"></asp:ListItem>
+                                                                    <asp:ListItem Text="No" Value="0"></asp:ListItem>
+                                                                </asp:RadioButtonList>
+                                                                <asp:CustomValidator ID="cstValFatherNameAsPerAadhar" runat="server" Display="None" ValidateEmptyText="true"
+                                                                    ClientValidationFunction="ValidateFatherNameAsPerAadhar" OnServerValidate="FatherNameAsPerAadhar_ServerValidate"
+                                                                    ErrorMessage="Father's Name On Aadhaar Card should not be blank."></asp:CustomValidator>
+                                                            </td>
+                                                            <td class="TxtNormal" align="left" style="font-size: 10pt; padding-left: 8px; white-space: nowrap;">
+                                                                <asp:Label ID="lblFatherNameOnAadhar" runat="server" Text="Name as per Aadhaar Card :" />&nbsp;
+                                                                <asp:TextBox ID="txtFNameOnAadharCard" runat="server" CssClass="ExLrgTxtBox" MaxLength="150" onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
+                                                            </td>
+                                                            <td class="TxtNormal" align="left" style="font-size: 10pt; padding-left: 8px;" id="tdFatherAadharCard" runat="server" visible="false">
+                                                                <span id="tdAadharCardHeaderFather" runat="server" visible="false">Aadhaar Card Scan Copy : </span>
+                                                                <asp:FileUpload ID="flUploadFatherAaadhar" runat="server" ViewStateMode="Enabled" />
+                                                                <asp:ImageButton ID="imgFatherAadhar" runat="server" ViewStateMode="Enabled" CausesValidation="false"
+                                                                    ToolTip="View" ImageUrl="../images/iconGridSml_ViewGE.gif" Visible="false" />
+                                                                <asp:CustomValidator ID="cstValFatherAadharFile" runat="server" ControlToValidate="flUploadFatherAaadhar" Enabled="false"
+                                                                    ClientValidationFunction="ValidateFatherAadharFile" OnServerValidate="FatherAadharFile_ServerValidate" Display="None" ValidateEmptyText="True"></asp:CustomValidator>
+                                                                <asp:HiddenField ID="hidFatherAadharCardFileName" runat="server" Value="" />
+                                                                <br />
+                                                                <span class="LblSmlGray">(Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type with size upto 1 MB.)</span>
+                                                             </td>
+                                                        </tr>
+                                                     </table>
                                                 </td>
                                             </tr>
                                         </table>
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td class="TextNormalB borderBtm" style="height: 15px" align="left" colspan="4">
+                                        Student Other Details
+                                    </td>
+                                </tr>
+                              <tr>
                                     <td class="TxtNormal" align="left" style="font-size: 10pt">
                                         Gender:&nbsp;
                                     </td>
@@ -240,44 +560,6 @@
                                         <span class="LblSmlGray">(Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type. File size should not exceed 1 MB.)</span>
                                     </td>
                                 </tr>
-                                <tr>
-                                    <td class="TxtNormal" align="left" style="font-size: 10pt">
-                                        Aadhar Card Number:&nbsp;
-                                    </td>
-                                    <td class="TxtNormal" align="left" style="font-size: 10pt">
-                                        <asp:TextBox ID="txtAadharCardNo" runat="server" CssClass="TxtBox" MaxLength="12"
-                                            onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
-                                            onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
-                                            ondrop="event.returnValue=false" />
-                                        <asp:CustomValidator ID="cstAadharCard" runat="server" ClientValidationFunction="ValidateAadharCard"
-                                            Display="None" ValidateEmptyText="true" ControlToValidate="txtAadharCardNo"></asp:CustomValidator>
-                                    </td>
-                                    <td class="TxtNormal" align="left" style="font-size: 10pt">
-                                        Name as per Aadhar Card :&nbsp;
-                                    </td>
-                                    <td class="TxtNormal" align="left" style="font-size: 10pt">
-                                        <asp:TextBox ID="txtNameOnAadharCard" runat="server" CssClass="ExLrgTxtBox" MaxLength="150" onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
-                                        <asp:RequiredFieldValidator ID="reqValNameAsPerAadhar" runat="server" ErrorMessage="Name on Aadhar Card should not be blank."
-                                            ControlToValidate="txtNameOnAadharCard" Display="None" Enabled="false"></asp:RequiredFieldValidator>
-                                    </td>
-                                </tr>
-                                <tr id="trAadharNote" runat="server">
-                                    <td class="TxtNormal" align="left" style="font-size: 10pt" id="tdAadharHeader" runat="server">
-                                        <asp:Label ID="lblAadharCard" runat="server"></asp:Label>
-                                    </td>
-                                    <td class="TxtNormal" align="left" style="font-size: 10pt" id="tdAadharData" runat="server">
-                                        <asp:FileUpload ID="FilUpImg" runat="server" CssClass="LrgTxtBox" ViewStateMode="Inherit"
-                                            Width="200px" />
-                                        <asp:ImageButton ID="btnView1" runat="server" ViewStateMode="Enabled" CausesValidation="false"
-                                            ToolTip="View" ImageUrl="../images/iconGridSml_ViewGE.gif" Visible="false" />
-                                        <asp:CustomValidator ID="cstValidateFileUpload" runat="server" ControlToValidate="FilUpImg"
-                                            ClientValidationFunction="FileUploadValidation" Display="None" ValidateEmptyText="True"></asp:CustomValidator>
-                                    </td>
-                                    <td colspan="2" align="left">
-                                        <span class="LblSmlGray">(Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type. File
-                                            size should not exceed 1MB.)&nbsp; &nbsp;&nbsp;</span>
-                                    </td>                                    
-                                </tr>                                
                                 <tr>
                                     <td class="TxtNormal" align="left" style="font-size: 10pt" id="tdSaralNoH" runat="server" >
                                         Saral Number:&nbsp;
@@ -709,174 +991,11 @@
                         </td>
                     </tr>
                     <tr>
-                        <td>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td colspan="4">
-                            <table width="100%">
-                                <tr>
-                                    <td align="left" class="TextNormalB borderBtm" colspan="4" style="height: 15px">
-                                        Parent's Details
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td align="left" class="TxtNormal" valign="top" style="font-size: 10pt; width: 250px;">
-                                        Father's / Guardian's Name:
-                                    </td>
-                                    <td align="left" class="TxtNormal" colspan="3" style="font-size: 10pt">
-                                        <table cellpadding="0" cellspacing="1">
-                                            <tr>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFSurname" MaxLength="50" onblur="formatName(this)"
-                                                        onkeypress="return AllowOnlyNameFormat(event)" />
-                                                    <asp:CustomValidator ID="cstValidateFatherName" Display="None" runat="server" CssClass="ClsMdtStar"
-                                                        ClientValidationFunction="ValidateFatherName" ErrorMessage=""></asp:CustomValidator>
-                                                    <asp:RequiredFieldValidator ID="reqValFLastName" runat="server" Enabled="false" ErrorMessage="Father's / Guardian's Last Name should not be blank."
-                                                        CssClass="ClsMdtStar" Display="None" ControlToValidate="txtFSurname"></asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBoxMand" ID="txtFName" MaxLength="50" BackColor="#ffffa0"
-                                                        onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
-                                                    <asp:RequiredFieldValidator ID="reqFName" runat="server" ErrorMessage="Father's First Name should not be blank."
-                                                        Display="None" ControlToValidate="txtFName"> </asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFFatherName" MaxLength="50"
-                                                        onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" />
-                                                    <asp:RequiredFieldValidator ID="reqValFatherFName" runat="server" ErrorMessage="Father's Middle Name should not be blank."
-                                                        Display="None" ControlToValidate="txtFFatherName" Enabled="false"> </asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtFAge" Width="50px" MaxLength="2"
-                                                        onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
-                                                        onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
-                                                        ondrop="event.returnValue=false" />
-                                                    <asp:RequiredFieldValidator ID="reqValtxtFAge" runat="server" ErrorMessage="Father's / Guardian's age should not be blank." Display="None" Enabled="false" ControlToValidate="txtFAge"></asp:RequiredFieldValidator>
-                                                    <asp:CompareValidator ID="compValFAge" runat="server" 
-                                                        ErrorMessage="Father's / Guardian's age should be greater than zero." 
-                                                        Display="None" Enabled="false" ControlToValidate="txtFAge" Operator="NotEqual" 
-                                                        Type="Integer" ValueToCompare="0"></asp:CompareValidator>
-                                                </td>
-                                                <td style="padding-left:20px;" id="tdFatherAadharCard" runat="server" visible="false">
-                                                    <asp:FileUpload ID="flUploadFatherAaadhar" runat="server" ViewStateMode="Enabled" />
-                                                    <asp:ImageButton ID="imgFatherAadhar" runat="server" ViewStateMode="Enabled" CausesValidation="false"
-                                                        ToolTip="View" ImageUrl="../images/iconGridSml_ViewGE.gif" Visible="false" />
-                                                    <asp:CustomValidator ID="cstValFatherAadharFile" runat="server" ControlToValidate="flUploadFatherAaadhar" Enabled="false"
-                                                        ClientValidationFunction="ValidateFatherAadharFile" OnServerValidate="FatherAadharFile_ServerValidate" Display="None" ValidateEmptyText="True"></asp:CustomValidator>
-                                                    <asp:HiddenField ID="hidFatherAadharCardFileName" runat="server" Value="" />
-                                                    <span class="LblSmlGray">(Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type with size upto 1 MB.)</span>
-                                                </td>
-                                            </tr>
-                                            <tr runat="server" id="trFatherAadharName">
-                                                <td colspan="3" align="center">
-                                                    <span class="LblSmlGray" id="spnFatherAadharName" runat="server">----------------------------As per student Birth Certificate
-                                                        / Aadhar Card----------------------------</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Last Name)
-                                                </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (First Name)
-                                                </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Father's Name)
-                                                </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Age)
-                                                </td>
-                                                <td style="padding-left:20px;" id="tdAadharCardHeaderFather" runat="server" visible="false">
-                                                    (Aadhar Card Copy)
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td align="left" class="TxtNormal" valign="top" style="font-size: 10pt">
-                                        Mother's Name:
-                                    </td>
-                                    <td align="left" class="TxtNormal" colspan="3" style="font-size: 10pt">
-                                        <table cellpadding="0" cellspacing="1">
-                                            <tr>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtMSurname" MaxLength="50" onblur="formatName(this)"
-                                                        onkeypress="return AllowOnlyNameFormat(event)" ViewStateMode="Enabled" />
-                                                    <asp:CustomValidator ID="cstValidateMotherName" Display="None" runat="server" CssClass="ClsMdtStar"
-                                                        ClientValidationFunction="ValidateMotherName" ErrorMessage=""></asp:CustomValidator>
-                                                    <asp:RequiredFieldValidator ID="reqValmLastName" runat="server" Enabled="false" ErrorMessage="Mother's Last Name should not be blank."
-                                                        CssClass="ClsMdtStar" Display="None" ControlToValidate="txtMSurname"></asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBoxMand" ID="txtMName" MaxLength="50" BackColor="#ffffa0"
-                                                        onblur="formatName(this)" onkeypress="return AllowOnlyNameFormat(event)" ViewStateMode="Enabled" />
-                                                    <asp:RequiredFieldValidator ID="reqMName" runat="server" ErrorMessage="Mother's First Name should not be blank."
-                                                        Display="None" ControlToValidate="txtMName"> </asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtMHName" MaxLength="50" onblur="formatName(this)"
-                                                        onkeypress="return AllowOnlyNameFormat(event)" ViewStateMode="Enabled" />
-                                                    <asp:RequiredFieldValidator ID="reqValMotherHName" runat="server" ErrorMessage="Mother's Middle Name should not be blank."
-                                                        Display="None" ControlToValidate="txtMHName" Enabled="false"> </asp:RequiredFieldValidator>
-                                                </td>
-                                                <td class="TxtNormal" style="font-size: 10pt">
-                                                    <asp:TextBox runat="server" CssClass="TxtBox" ID="txtMAge" Width="50px" MaxLength="2"
-                                                        onblur="extractNumber(this,0,false);" onkeyup="extractNumber(this,0,false);"
-                                                        onkeypress="return blockNonNumbers (this, event, false, false);" onpaste="event.returnValue=false"
-                                                        ondrop="event.returnValue=false" />
-                                                    <asp:RequiredFieldValidator ID="reqValMotherAge" runat="server" ErrorMessage="Mother's age should not be blank." Display="None" Enabled="false" ControlToValidate="txtMAge"></asp:RequiredFieldValidator>
-                                                    <asp:CompareValidator ID="cmpValMAge" runat="server" 
-                                                        ErrorMessage="Mother's age should be greater than zero." 
-                                                        Display="None" Enabled="false" ControlToValidate="txtMAge" Operator="NotEqual" 
-                                                        Type="Integer" ValueToCompare="0"></asp:CompareValidator>
-                                                </td>
-                                                <td style="padding-left:20px;" id="tdMotherAadharCard" runat="server" visible="false">
-                                                    <asp:FileUpload ID="flUploadMotherAaadhar" runat="server" ViewStateMode="Enabled" />
-                                                    <asp:ImageButton ID="imgMotherAadhar" runat="server" ViewStateMode="Enabled" CausesValidation="false"
-                                                        ToolTip="View" ImageUrl="../images/iconGridSml_ViewGE.gif" Visible="false" />
-                                                    <asp:CustomValidator ID="cstValMotherAadharFile" runat="server" ControlToValidate="flUploadMotherAaadhar" OnServerValidate="MotherAadharFile_ServerValidate"
-                                                        ClientValidationFunction="ValidateMotherAadharFile" Display="None" ValidateEmptyText="True" Enabled="false"></asp:CustomValidator>
-                                                    <asp:HiddenField ID="hidMotherAadharCardFileName" runat="server" Value="" />
-                                                    <span class="LblSmlGray">(Supports only .PDF, .JPG, .PNG, .BMP, .JPEG file type with size upto 1 MB.)</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Last Name)
-                                                </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (First Name)
-                                                </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Husband's Name)
-                                                </td>
-                                                <td class="TxtNormal" align="center" style="font-size: 10pt">
-                                                    (Age)
-                                                </td>
-                                                <td style="padding-left:20px;" id="tdAadharCardHeaderMother" runat="server" visible="false">
-                                                    (Aadhar Card Copy)
-                                                </td>
-                                            </tr>
-                                            <tr runat="server" id="trMotherAadharName">
-                                                <td colspan="3" align="center">
-                                                    <span class="LblSmlGray" id="spnMotherAadharName" runat="server">----------------------------As per student Birth Certificate
-                                                        / Aadhar Card----------------------------</span>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                    <tr>
                         <td colspan="4">
                             <table width="100%">
                                 <tr id="trResidenceTypeHeader" runat="server">
                                     <td class="TextNormalB borderBtm" style="height: 15px" align="left" colspan="4">
-                                        Preference of Admission
+                                        Preference of Admission <span id="spnAdmissionPreference" runat="server" style="color:Red;"></span>
                                     </td>
                                 </tr>
                                 <tr id="trResidenceType" runat="server">
@@ -1072,12 +1191,12 @@
                     </tr>
                     <%-- <% if (SchoolBase.Settings.IsAdditionalFieldsApplicable)
                                             {%>--%>
-                    <tr>
+                    <tr Id="colpnlStudentAdditionalDetails" runat="server">
                         <td colspan="4">
-                            <cc1:CollapsablePanel ID="colpnlStudentAdditionalDetails" runat="server" TitleText="Additional Details"
+                          <%--  <cc1:CollapsablePanel ID="colpnlStudentAdditionalDetails" runat="server" TitleText="Additional Details"
                                 TitleStyle-CssClass="CollapsTitle" AllowSliding="true" ExpandImageUrl="../images/node_open.gif"
                                 CollapseImageUrl="../images/node_close.gif" CollapserAlign="Left" TitleStyle-Height="25px"
-                                Collapsed="false" SlideSpeed="25" CollapsedTitleStyle-CssClass="CollapsedTitle">
+                                Collapsed="false" SlideSpeed="25" CollapsedTitleStyle-CssClass="CollapsedTitle">--%>
                                 <table align="center" class="paddingLR" cellspacing="1" cellpadding="1" border="0"
                                     width="100%">
                                     <tr id="trAdditional1" runat="server">
@@ -1136,6 +1255,11 @@
                                         </td>
                                         <td align="left" class="TxtNormal" style="font-size: 10pt">
                                             <asp:TextBox ID="txtDistrict" runat="server" CssClass="TxtBox" MaxLength="100" />
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="TextNormalB borderBtm" style="height: 15px" align="left" colspan="4">
+                                            Additional Details
                                         </td>
                                     </tr>
                                     <tr>
@@ -1223,7 +1347,7 @@
                                         </td>
                                     </tr>                                    
                                 </table>
-                            </cc1:CollapsablePanel>
+                            <%--</cc1:CollapsablePanel>--%>
                         </td>
                     </tr>
                     <%--    <%} %>--%>
@@ -1529,13 +1653,15 @@
                             <asp:HiddenField ID="hidAcademicYearId" runat="Server" ViewStateMode="Enabled" Value="0" />
                             <asp:HiddenField ID="hidCurrentDate" runat="Server" ViewStateMode="Enabled" Value="" />
                             <asp:HiddenField ID="hidSchoolIdBFS" runat="Server" ViewStateMode="Enabled" Value="0" />
-                            <asp:HiddenField ID="hidShowUDISEValidation" runat="Server" ViewStateMode="Enabled"
-                                Value="N" />
+                           <asp:HiddenField ID="hidStudentAadharValidationForVP" runat="server" Value="0" />                           
+                               <asp:HiddenField ID="hidShowUDISEValidation" runat="Server" ViewStateMode="Enabled" Value="N" />
                             <asp:HiddenField ID="hidShowFullNameValidation" runat="Server" ViewStateMode="Enabled"
                                 Value="N" />
                             <asp:HiddenField ID="hidShow10thStdValidation" runat="Server" ViewStateMode="Enabled"
                                 Value="N" />
                             <asp:HiddenField ID="hidShowAadharCardValidation" runat="Server" ViewStateMode="Enabled"
+                                Value="N" />
+                            <asp:HiddenField ID="hidHideAadharNameConfirm" runat="Server" ViewStateMode="Enabled"
                                 Value="N" />
                             <asp:HiddenField ID="hidShowreligionValidation" runat="Server" ViewStateMode="Enabled"
                                 Value="N" />
@@ -1663,58 +1789,83 @@
             return false
         }
 
+        function IsValidAadharFileExtension(fileName) {
+            var dotIndex = fileName.lastIndexOf('.');
+            if (dotIndex < 0)
+                return false;
+            var extension = fileName.substr(dotIndex).toUpperCase();
+            return extension == ".JPG" || extension == ".JPEG" || extension == ".BMP" || extension == ".PDF" || extension == ".PNG";
+        }
+
         function FileUploadValidation(oSrc, args) {
             if ($get("<%=this.FilUpImg.ClientID %>") != null) {
-                if ($('#' + _clienthidSchoolId).val() == $('#' + _clienthidPPSSchoolId).val()) {
-
-                    var fl = $get("<%=this.FilUpImg.ClientID %>").value;
-                    if (fl == '') {
+                var fl = $get("<%=this.FilUpImg.ClientID %>").value;
+                var isPps = $('#' + _clienthidSchoolId).val() == $('#' + _clienthidPPSSchoolId).val();
+                if (fl == '') {
+                    if (isPps) {
                         var adh = $get('<%=this.hidAadharCardScanCopy.ClientID %>').value
                         if (adh == '') {
-                            oSrc.errormessage = "Please select file for Aadhar Card.";
-                            args.IsValid = false;
-                            return true;
-                        }
-                        else {
-                            args.IsValid = true;
-                            return false;
-                        }
-                    }
-                    else if (fl != "") {
-                        if (!(fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".JPG" ||
-                      fl.substr(fl.lastIndexOf('.'), 5).toUpperCase() == ".JPEG" ||
-                      fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".BMP" ||
-                      fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".PDF" ||
-                      fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".PNG"
-                    )) {
-                            oSrc.errormessage = "Please select valid file type for Aadhar Card.";
+                            oSrc.errormessage = "Please select file for Aadhaar Card.";
                             args.IsValid = false;
                             return true;
                         }
                     }
-                    //                else {
-                    //                    var IsEditMode = $('#' + _clienthidIsEditMode).val();
-                    //                    if (IsEditMode == "N") {
-                    //                        oSrc.errormessage = "Please upload Birth Certificate.";
-                    //                        args.IsValid = false;
-                    //                        return true;
-                    //                    }
-                    //}
+                    args.IsValid = true;
+                    return false;
+                }
+                if (!IsValidAadharFileExtension(fl)) {
+                    oSrc.errormessage = "Please select valid file type for Aadhaar Card.";
+                    args.IsValid = false;
+                    return true;
                 }
             }
             args.IsValid = true
             return false
         }
 
+//        function BirthCertValidation(oSrc, args) {
+//            if ($get("<%=this.flUploadBirthCertificate.ClientID %>") != null) {
+
+//                var fl = $get("<%=this.flUploadBirthCertificate.ClientID %>").value;
+//                alert(birthCert == null ? "Hidden field not found" : "Birth Certificate: " + birthCert.value);
+//                 if (fl == '') {
+//                     alert("<%= hidBirthCertificateScanCopy.ClientID %>");
+//                    var birthCert = $get('<%=this.hidBirthCertificateScanCopy.ClientID %>').value
+//                    if (birthCert == '') {
+//                        oSrc.errormessage = "Please select file for Birth Certificate.";
+//                        args.IsValid = false;
+//                        return true;
+//                    }
+//                    else {
+//                        args.IsValid = true;
+//                        return false;
+//                    }
+//                }
+//                else if (fl != "") {
+//                    if (!(fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".JPG" ||
+//                fl.substr(fl.lastIndexOf('.'), 5).toUpperCase() == ".JPEG" ||
+//                fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".BMP" ||
+//                fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".PDF" ||
+//                fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".PNG"
+//            )) {
+//                        oSrc.errormessage = "Please select valid file type for Birth Certificate.";
+//                        args.IsValid = false;
+//                        return true;
+//                    }
+//                }
+//            }
+//            args.IsValid = true
+//            return false
+//        }
+
         function BirthCertValidation(oSrc, args) {
             if ($get("<%=this.flUploadBirthCertificate.ClientID %>") != null) {
 
                 var fl = $get("<%=this.flUploadBirthCertificate.ClientID %>").value;
+                var birthCert = $get("<%=this.hidBirthCertificateScanCopy.ClientID %>");
 
                 if (fl == '') {
-
-                    var birthCert = $get('<%=this.hidBirthCertificateScanCopy.ClientID %>').value
-                    if (birthCert == '') {
+                    if (birthCert == null || birthCert.value == '') {
                         oSrc.errormessage = "Please select file for Birth Certificate.";
                         args.IsValid = false;
                         return true;
@@ -1724,24 +1875,22 @@
                         return false;
                     }
                 }
-                else if (fl != "") {
+                else {
                     if (!(fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".JPG" ||
                 fl.substr(fl.lastIndexOf('.'), 5).toUpperCase() == ".JPEG" ||
                 fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".BMP" ||
                 fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".PDF" ||
-                fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".PNG"
-            )) {
+                fl.substr(fl.lastIndexOf('.'), 4).toUpperCase() == ".PNG")) {
                         oSrc.errormessage = "Please select valid file type for Birth Certificate.";
                         args.IsValid = false;
                         return true;
                     }
                 }
             }
-            args.IsValid = true
-            return false
+
+            args.IsValid = true;
+            return false;
         }
-
-
 
 
         SetField();
@@ -1972,12 +2121,12 @@
 
             if ($('#' + _clienthidShowAadharCardValidation).val() == 'Y') {
                 if (AadharCardNo == "") {
-                    document.getElementById(_clientcstAadharCard).errormessage = "Aadhar Card Number should not be blank."
+                    document.getElementById(_clientcstAadharCard).errormessage = "Aadhaar Card Number should not be blank."
                     args.IsValid = false;
                     return true;
                 }
                 else if (AadharCardNo != "" && AadharCardNo.length != 12) {
-                    document.getElementById(_clientcstAadharCard).errormessage = "Aadhar Card Number should be of 12 digits."
+                    document.getElementById(_clientcstAadharCard).errormessage = "Aadhaar Card Number should be of 12 digits."
                     args.IsValid = false;
                     return true;
                 }
@@ -1985,11 +2134,191 @@
                 return false;
             }
             else if (AadharCardNo != "" && AadharCardNo.length != 12) {
-                document.getElementById(_clientcstAadharCard).errormessage = "Aadhar Card Number should be of 12 digits."
+                document.getElementById(_clientcstAadharCard).errormessage = "Aadhaar Card Number should be of 12 digits."
                 args.IsValid = false;
                 return true;
             }
         }
+
+        function GetRadioListValue(clientId) {
+            var container = document.getElementById(clientId);
+            if (container == null)
+                return "";
+            var inputs = container.getElementsByTagName("input");
+            for (var i = 0; i < inputs.length; i++) {
+                if (inputs[i].type == "radio" && inputs[i].checked)
+                    return inputs[i].value;
+            }
+            return "";
+        }
+
+        function SetAadharNameBoxState(nameClientId, isMandatory) {
+            var nameBox = document.getElementById(nameClientId);
+            if (nameBox == null)
+                return;
+            nameBox.style.backgroundColor = isMandatory ? "#ffffa0" : "#ffffff";
+        }
+
+        function IsAadharNameConfirmHidden() {
+            var hideConfirm = document.getElementById("<%=this.hidHideAadharNameConfirm.ClientID %>");
+            return hideConfirm != null && hideConfirm.value == "Y";
+        }
+
+        function ValidateConfirmedAadharName(radioClientId, nameClientId, selectionMessage, blankMessage, oSrc, args) {
+            if (IsAadharNameConfirmHidden()) {
+                args.IsValid = true;
+                return false;
+            }
+            var selected = GetRadioListValue(radioClientId);
+            var nameBox = document.getElementById(nameClientId);
+            var nameValue = nameBox == null ? "" : nameBox.value.replace(/^\s+|\s+$/g, "");
+            SetAadharNameBoxState(nameClientId, selected == "0");
+            if (selected == "") {
+                oSrc.errormessage = selectionMessage;
+                args.IsValid = false;
+                return true;
+            }
+            if (selected == "0" && nameValue == "") {
+                oSrc.errormessage = blankMessage;
+                args.IsValid = false;
+                return true;
+            }
+            args.IsValid = true;
+            return false;
+        }
+
+        function ValidateStudentNameAsPerAadhar(oSrc, args) {
+            return ValidateConfirmedAadharName("<%=this.rdoStudentNameAsPerAadhar.ClientID %>", "<%=this.txtNameOnAadharCard.ClientID %>", "Confirm If Name As Per Aadhaar? should be selected.", "Name on Aadhaar Card should not be blank.", oSrc, args);
+        }
+
+        function ValidateFatherNameAsPerAadhar(oSrc, args) {
+            return ValidateConfirmedAadharName("<%=this.rdoFatherNameAsPerAadhar.ClientID %>", "<%=this.txtFNameOnAadharCard.ClientID %>", "Confirm If Father's Name As Per Aadhaar? should be selected.", "Father's Name On Aadhaar Card should not be blank.", oSrc, args);
+        }
+
+        function ValidateMotherNameAsPerAadhar(oSrc, args) {
+            return ValidateConfirmedAadharName("<%=this.rdoMotherNameAsPerAadhar.ClientID %>", "<%=this.txtMNameOnAadharCard.ClientID %>", "Confirm If Mother's Name As Per Aadhaar? should be selected.", "Mother's Name On Aadhaar Card should not be blank.", oSrc, args);
+        }
+
+        function ValidateOptionalAadharNumber(oSrc, args) {
+            if (args.Value == null || args.Value == "") {
+                args.IsValid = true;
+                return false;
+            }
+            if (args.Value.length != 12) {
+                args.IsValid = false;
+                return true;
+            }
+            args.IsValid = true;
+            return false;
+        }
+
+        function GetTrimmedControlValue(clientId) {
+            var control = document.getElementById(clientId);
+            if (control == null || control.value == null)
+                return "";
+            return control.value.replace(/^\s+|\s+$/g, "");
+        }
+
+        function ValidateDuplicateAadharNumbers(oSrc, args) {
+            var studentNo = GetTrimmedControlValue("<%=this.txtAadharCardNo.ClientID %>");
+            var fatherNo = GetTrimmedControlValue("<%=this.txtFAadharCardNo.ClientID %>");
+            var motherNo = GetTrimmedControlValue("<%=this.txtMAadharCardNo.ClientID %>");
+
+            if (studentNo != "" && fatherNo != "" && studentNo == fatherNo) {
+                oSrc.errormessage = "Student and Father Aadhaar Card Number should not be same.";
+                args.IsValid = false;
+                return true;
+            }
+            if (studentNo != "" && motherNo != "" && studentNo == motherNo) {
+                oSrc.errormessage = "Student and Mother Aadhaar Card Number should not be same.";
+                args.IsValid = false;
+                return true;
+            }
+            if (fatherNo != "" && motherNo != "" && fatherNo == motherNo) {
+                oSrc.errormessage = "Father and Mother Aadhaar Card Number should not be same.";
+                args.IsValid = false;
+                return true;
+            }
+            args.IsValid = true;
+            return false;
+        }
+
+        function ValidateDuplicateAadharNames(oSrc, args) {
+            var studentName = GetTrimmedControlValue("<%=this.txtNameOnAadharCard.ClientID %>").toLowerCase();
+            var fatherName = GetTrimmedControlValue("<%=this.txtFNameOnAadharCard.ClientID %>").toLowerCase();
+            var motherName = GetTrimmedControlValue("<%=this.txtMNameOnAadharCard.ClientID %>").toLowerCase();
+
+            if (studentName != "" && fatherName != "" && studentName == fatherName) {
+                oSrc.errormessage = "Student and Father Name on Aadhaar Card should not be same.";
+                args.IsValid = false;
+                return true;
+            }
+            if (studentName != "" && motherName != "" && studentName == motherName) {
+                oSrc.errormessage = "Student and Mother Name on Aadhaar Card should not be same.";
+                args.IsValid = false;
+                return true;
+            }
+            if (fatherName != "" && motherName != "" && fatherName == motherName) {
+                oSrc.errormessage = "Father and Mother Name on Aadhaar Card should not be same.";
+                args.IsValid = false;
+                return true;
+            }
+            args.IsValid = true;
+            return false;
+        }
+
+        function SetVpAadharBoxState(clientId, isMandatory) {
+            var box = document.getElementById(clientId);
+            if (box == null)
+                return;
+            box.style.backgroundColor = isMandatory ? "#ffffa0" : "#ffffff";
+            box.className = isMandatory ? "TxtBoxMand" : "TxtBox";
+        }
+
+        function SetVpAadharValidatorEnabled(clientId, isEnabled) {
+            var validator = document.getElementById(clientId);
+            if (validator == null)
+                return;
+            validator.enabled = isEnabled;
+        }
+
+        function ApplyVpNurseryAadhaarOnStandardChange(src) {
+            if (!src || src.selectedIndex < 0)
+                return;
+            var isVpAadharValidation = document.getElementById("<%=this.hidStudentAadharValidationForVP.ClientID %>");
+
+            if (isVpAadharValidation == null || isVpAadharValidation.value != "1")
+                return;
+            
+            var stdName = src.options[src.selectedIndex].text;
+            if (stdName == null)
+                stdName = "";
+            stdName = stdName.replace(/^\s+|\s+$/g, "");
+            var isNursery = stdName.toLowerCase() == "nursery";
+
+            var showAadhar = document.getElementById("<%=this.hidShowAadharCardValidation.ClientID %>");
+            if (showAadhar != null)
+                showAadhar.value = isNursery ? "Y" : "N";
+
+            SetVpAadharBoxState("<%=this.txtAadharCardNo.ClientID %>", isNursery);
+            SetVpAadharBoxState("<%=this.txtMAadharCardNo.ClientID %>", !isNursery);
+            SetVpAadharBoxState("<%=this.txtFAadharCardNo.ClientID %>", !isNursery);
+            SetVpAadharValidatorEnabled("<%=this.reqValMAadharCardNo.ClientID %>", !isNursery);
+            SetVpAadharValidatorEnabled("<%=this.reqValFAadharCardNo.ClientID %>", !isNursery);
+        }
+
+        function ApplyAadharNameConfirmation() {
+            if (IsAadharNameConfirmHidden()) {
+                SetAadharNameBoxState("<%=this.txtNameOnAadharCard.ClientID %>", false);
+                SetAadharNameBoxState("<%=this.txtFNameOnAadharCard.ClientID %>", false);
+                SetAadharNameBoxState("<%=this.txtMNameOnAadharCard.ClientID %>", false);
+                return;
+            }
+            SetAadharNameBoxState("<%=this.txtNameOnAadharCard.ClientID %>", GetRadioListValue("<%=this.rdoStudentNameAsPerAadhar.ClientID %>") == "0");
+            SetAadharNameBoxState("<%=this.txtFNameOnAadharCard.ClientID %>", GetRadioListValue("<%=this.rdoFatherNameAsPerAadhar.ClientID %>") == "0");
+            SetAadharNameBoxState("<%=this.txtMNameOnAadharCard.ClientID %>", GetRadioListValue("<%=this.rdoMotherNameAsPerAadhar.ClientID %>") == "0");
+        }
+        ApplyAadharNameConfirmation();
 
         function ValidateSchoolUDISE(oSrc, args) {
             _clientcstSchoolUDISE = "<%=this.cstSchoolUDISE.ClientID %>"
@@ -2337,69 +2666,76 @@
             }
         }
 
+
         function ValidateFatherAadharFile(sender, args) {
             var fileInput = document.getElementById('<%= flUploadFatherAaadhar.ClientID %>');
-            var filePath = fileInput.value.toLowerCase();
+            var hiddenFile = document.getElementById('<%= hidFatherAadharCardFileName.ClientID %>');
 
-            // Allowed extensions
-            var allowedExtensions = /(\.pdf|\.jpg|\.jpeg|\.png|\.bmp)$/i;
-
-            if (filePath == '') {
-                sender.errormessage = "Please select file for Father's Aadhar Card.";
-                args.IsValid = false;
-                return;
-            }
-
-            if (!allowedExtensions.test(filePath)) {
-                sender.errormessage = "Please select valid file type for Father's Aadhar Card.";                                
-                args.IsValid = false;
-                return;
-            }
-
-            // Check size if file selected
-            if (fileInput.files && fileInput.files[0]) {
-                var fileSize = fileInput.files[0].size; // in bytes
-                if (fileSize > 1048576) { // 1 MB
-                    sender.errormessage = "Size of Father's Aadhar Card file should not be more than 1 mb.";
-                    args.IsValid = false;
+            // If no new file is selected, accept the previously uploaded file.
+            if (fileInput.value == '') {
+                if (hiddenFile && hiddenFile.value != '') {
+                    args.IsValid = true;
                     return;
                 }
+
+                sender.errormessage = "Please select file for Father's Aadhaar Card.";
+                args.IsValid = false;
+                return;
+            }
+
+            var allowedExtensions = /(\.pdf|\.jpg|\.jpeg|\.png|\.bmp)$/i;
+
+            if (!allowedExtensions.test(fileInput.value)) {
+                sender.errormessage = "Please select valid file type for Father's Aadhaar Card.";
+                args.IsValid = false;
+                return;
+            }
+
+            if (fileInput.files && fileInput.files[0] &&
+        fileInput.files[0].size > 1048576) {
+                sender.errormessage = "Size of Father's Aadhaar Card file should not be more than 1 mb.";
+                args.IsValid = false;
+                return;
             }
 
             args.IsValid = true;
         }
+
 
         function ValidateMotherAadharFile(sender, args) {
             var fileInput = document.getElementById('<%= flUploadMotherAaadhar.ClientID %>');
-            var filePath = fileInput.value.toLowerCase();
+            var hiddenFile = document.getElementById('<%= hidMotherAadharCardFileName.ClientID %>');
 
-            // Allowed extensions
-            var allowedExtensions = /(\.pdf|\.jpg|\.jpeg|\.png|\.bmp)$/i;
-
-            if (filePath == '') {
-                sender.errormessage = "Please select file for Mother's Aadhar Card.";
-                args.IsValid = false;
-                return;
-            }
-
-            if (!allowedExtensions.test(filePath)) {
-                sender.errormessage = "Please select valid file type for Mother's Aadhar Card.";
-                args.IsValid = false;
-                return;
-            }
-
-            // Check size if file selected
-            if (fileInput.files && fileInput.files[0]) {
-                var fileSize = fileInput.files[0].size; // in bytes
-                if (fileSize > 1048576) { // 1 MB
-                    sender.errormessage = "Size of Mother's Aadhar Card file should not be more than 1 mb.";
-                    args.IsValid = false;
+            // If no new file is selected, accept the previously uploaded file.
+            if (fileInput.value == '') {
+                if (hiddenFile && hiddenFile.value != '') {
+                    args.IsValid = true;
                     return;
                 }
+
+                sender.errormessage = "Please select file for Mother's Aadhaar Card.";
+                args.IsValid = false;
+                return;
+            }
+
+            var allowedExtensions = /(\.pdf|\.jpg|\.jpeg|\.png|\.bmp)$/i;
+
+            if (!allowedExtensions.test(fileInput.value)) {
+                sender.errormessage = "Please select valid file type for Mother's Aadhaar Card.";
+                args.IsValid = false;
+                return;
+            }
+
+            if (fileInput.files && fileInput.files[0] &&
+        fileInput.files[0].size > 1048576) {
+                sender.errormessage = "Size of Mother's Aadhaar Card file should not be more than 1 mb.";
+                args.IsValid = false;
+                return;
             }
 
             args.IsValid = true;
         }
+
 
         function ValidateCasteCertFile(sender, args) {
             var fileInput = document.getElementById('<%= flUploadCastCert.ClientID %>');
@@ -2430,5 +2766,5 @@
         }
 
     </script>
-    <script type="text/javascript" src="../Scripts/Admission/AdmissionFormStudentDetails.js?version=1.7"></script>
+    <script type="text/javascript" src="../Scripts/Admission/AdmissionFormStudentDetails.js?version=1.8"></script>
 </asp:Content>

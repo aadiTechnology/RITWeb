@@ -37,7 +37,7 @@ public class ReportDisplay : SchoolBase
     private bool mbIsServiceCall;
     private string msFileName;
     private bool mbIsReportGennerated;
-
+    
     #endregion -- MEMBER(s) --
 
     #region -- CONSTRUCTOR(s) --
@@ -125,6 +125,8 @@ public class ReportDisplay : SchoolBase
         get { return mbAllowSecondTermFromTermReport; }
         set { mbAllowSecondTermFromTermReport = value; }
     }
+
+    public string RecordSelectionFormula {get;set;}
 
     #endregion
 
@@ -281,6 +283,9 @@ public class ReportDisplay : SchoolBase
                         crReport.SetParameterValue(oPair.Name, oPair.Value);
                 }
             }
+
+            if (!string.IsNullOrEmpty(RecordSelectionFormula))
+                crReport.DataDefinition.RecordSelectionFormula = RecordSelectionFormula;
 
             // Export to stream (in-memory)
             using (Stream oStream = crReport.ExportToStream(aoExportFormatType))

@@ -403,12 +403,19 @@ public partial class AdmissionFormDocuments : SchoolBase
                 Tr3.Visible = false;
                 Tr1to10.Visible = true;
             }
-
-            if (sStandardName == "2" || sStandardName == "3" || sStandardName == "4" || sStandardName == "5" || sStandardName == "6" || sStandardName == "7" || sStandardName == "8" || sStandardName == "9")
+            if ( sStandardName == "9")
             {
-                liGrade2.InnerText = "An activity paper of 1 hour will be conducted on Saturday, 7th February 2026 at 10:00 a.m. The form numbers of selected students (merit list) will be declared on 12th  February 2026 at 3:00 p.m. on the school website and notice board.";
+                liGrade2.InnerText = "An activity paper of 1 hour will be conducted on Saturday, 6th February 2027 at 10:00 a.m. The form numbers of selected students (merit list) will be declared on 12th  February 2027 at 3:00 p.m. on the school website and notice board.";
                 liGrade2to8.Visible = true;
-                bPPSN2to8.InnerText = "Friday, 24th April, 2026";
+                //bPPSN2to8.InnerText = "Friday, 24th April, 2026";
+            }
+
+            if (sStandardName == "2" || sStandardName == "3" || sStandardName == "4" || sStandardName == "5" || sStandardName == "6" || sStandardName == "7" || sStandardName == "8" )
+            {
+                liGrade2.InnerText = "An activity paper of 1 hour will be conducted on Saturday, 9th January 2027 at 10:00 a.m. The form numbers of selected students (merit list) will be declared on 13th January 2027 at 3:00 p.m. on the school website and notice board.";
+                liGrade2to8.Visible = true;
+                liGrade2to8.InnerText = "If seats remain vacant and those who have not appeared 9th January 2027 activity, another activity will be conducted on Saturday, 16th January 2027 at 10:00 a.m. in the school premises. The form numbers of selected students (merit list) will be declared on 20th January 2027 at 3:00 p.m. on the school website and notice board.";
+                //bPPSN2to8.InnerText = "Friday, 24th April, 2026";
             }
             if (sStandardName == "6")
             {
@@ -425,7 +432,30 @@ public partial class AdmissionFormDocuments : SchoolBase
 
             SPNPPSNMedicalCertificate.InnerHtml = "History Sheet";
             spnPPSN.Visible = true;
-            spnPPSN.Style["color"] = "red" ;              
+            spnPPSN.Style["color"] = "red" ;
+            if (hidAcademicYearId.Value == "15")
+            {
+                if (sStandardName == "Junior KG")
+                {
+                    JrkG.InnerHtml = "Eligibility : 4 years complete as on 31<sup>st</sup> December, 2027. (All children born on or between 1<sup>st</sup> October, 2022 to 31<sup>st</sup> December, 2023).";
+                }
+                else if (sStandardName == "Senior KG")
+                {
+                    SrKg.InnerHtml = "Eligibility : 5 years complete as on 31<sup>st</sup> December, 2027. (All children born on or between 1<sup>st</sup> October, 2021 to 31<sup>st</sup> December, 2022).";
+                }
+                else if (sStandardName == "1")
+                {
+                    First.InnerHtml = "Eligibility : 6 years complete as on 31<sup>st</sup> December, 2027. (All children born on or between 1<sup>st</sup> October, 2020 to 31<sup>st</sup> December, 2021).";
+                }
+            }
+            if (hidAcademicYearId.Value == "15" && (sStandardName == "Junior KG" ||sStandardName == "Senior KG" || sStandardName == "1" || sStandardName == "2" ||   sStandardName == "7" || sStandardName == "8"))
+            {
+                spnPPSN.InnerHtml = "Admission open Only for Nanded City Residents";
+            }
+            if (hidAcademicYearId.Value == "15" && sStandardName != "9" && sStandardName != "10")
+            {
+                liGradePreference.Visible = true;
+            }
           }
         
         if (ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPS.ToInt())

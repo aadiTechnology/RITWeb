@@ -221,13 +221,22 @@ namespace DataCommunicator
         {
             if (miSchoolId == Constants.SchoolId.PPSN.ToInt())
             {
-                string s1SelectStatement = " SELECT " +
-                                        " Id " +
-                                        " ,NewGradeName as Name " +
-                                        " FROM " +
-                                        " vw_AlternateObservationGrades ";
+                //string s1SelectStatement = " SELECT " +
+                //                        " Id " +
+                //                        " ,NewGradeName as Name " +
+                //                        " FROM " +
+                //                        " vw_AlternateObservationGrades ";
+                //using (SQLServerDbUtility oSQLServerDbUtility = new SQLServerDbUtility())
+                //    return oSQLServerDbUtility.ExecuteSqlStatementAndGetDataTable(s1SelectStatement);
+
                 using (SQLServerDbUtility oSQLServerDbUtility = new SQLServerDbUtility())
-                    return oSQLServerDbUtility.ExecuteSqlStatementAndGetDataTable(s1SelectStatement);
+                {
+                    StudentFavouriteDetails oStudentFavouriteDetails = new StudentFavouriteDetails();
+                    oSQLServerDbUtility.AddParameter("SchoolId", miSchoolId, SqlDbType.Int);
+                    oSQLServerDbUtility.AddParameter("AcemicYearId", aiAcemicYearId, SqlDbType.Int);
+                    oSQLServerDbUtility.AddParameter("StandardId", aiStandardId, SqlDbType.Int);
+                    return oSQLServerDbUtility.ExecuteStoredProcedureAndGetDataTable("usp_GetAllAssessmentGrades");
+                }
             }
             else if (miSchoolId == Constants.SchoolId.SNS.ToInt() || miSchoolId == Constants.SchoolId.PIONEER.ToInt())
             {

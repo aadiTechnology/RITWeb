@@ -119,6 +119,8 @@ public partial class AdmissionFormStudentDetails : SchoolBase
                 CheckWaitingListStatus();
                 SetLanguageValidations();
             }
+            else
+                ApplyVpNurseryAadhaarValidation();
             //else
             //{ 
             //    GetEnquiryID();
@@ -506,13 +508,213 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         }
     }
 
+    protected void StudentNameAsPerAadhar_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        ValidateAadharNameConfirmation(source as CustomValidator, rdoStudentNameAsPerAadhar, txtNameOnAadharCard,
+            "Confirm If Name As Per Aadhaar? should be selected.",
+            "Name on Aadhaar Card should not be blank.", args);
+    }
+
+    protected void FatherNameAsPerAadhar_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        ValidateAadharNameConfirmation(source as CustomValidator, rdoFatherNameAsPerAadhar, txtFNameOnAadharCard,
+            "Confirm If Father's Name As Per Aadhaar? should be selected.",
+            "Father's Name On Aadhaar Card should not be blank.", args);
+    }
+
+    protected void MotherNameAsPerAadhar_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        ValidateAadharNameConfirmation(source as CustomValidator, rdoMotherNameAsPerAadhar, txtMNameOnAadharCard,
+            "Confirm If Mother's Name As Per Aadhaar? should be selected.",
+            "Mother's Name On Aadhaar Card should not be blank.", args);
+    }
+
+    private void ValidateAadharNameConfirmation(CustomValidator aoValidator, RadioButtonList aoRadio, TextBox aoNameBox, string asSelectionMessage, string asBlankMessage, ServerValidateEventArgs args)
+    {
+        if (IsAadharNameConfirmHidden())
+        {
+            args.IsValid = true;
+            return;
+        }
+
+        if (string.IsNullOrEmpty(aoRadio.SelectedValue))
+        {
+            args.IsValid = false;
+            if (aoValidator != null)
+                aoValidator.ErrorMessage = asSelectionMessage;
+            return;
+        }
+
+        if (aoRadio.SelectedValue == Constants.S_ZERO && aoNameBox.Text.Trim() == string.Empty)
+        {
+            args.IsValid = false;
+            if (aoValidator != null)
+                aoValidator.ErrorMessage = asBlankMessage;
+            return;
+        }
+
+        args.IsValid = true;
+    }
+
+    protected void StudentAadharFile_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        CustomValidator oCustomValidator = source as CustomValidator;
+        int iSchoolId = ConfigurationManager.AppSettings["SchoolID"].ToInt();
+
+        if (!FilUpImg.HasFile)
+        {
+            if (iSchoolId == Constants.SchoolId.PPS.ToInt() && string.IsNullOrEmpty(hidAadharCardScanCopy.Value))
+            {
+                args.IsValid = false;
+                if (oCustomValidator != null)
+                    oCustomValidator.ErrorMessage = "Please select file for Aadhaar Card.";
+                return;
+            }
+
+            args.IsValid = true;
+            return;
+        }
+
+        string extension = Path.GetExtension(FilUpImg.FileName).ToLower();
+        List<string> allowedExtensions = new List<string> { ".pdf", ".jpg", ".jpeg", ".png", ".bmp" };
+
+        if (!allowedExtensions.Contains(extension))
+        {
+            args.IsValid = false;
+            if (oCustomValidator != null)
+                oCustomValidator.ErrorMessage = "Please select valid file type for Aadhaar Card.";
+            return;
+        }
+
+        args.IsValid = true;
+    }
+
+    protected void DuplicateAadharNumbers_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        string sMessage = GetDuplicateAadharNumberMessage();
+        if (sMessage != string.Empty)
+        {
+            args.IsValid = false;
+            CustomValidator oCustomValidator = source as CustomValidator;
+            if (oCustomValidator != null)
+                oCustomValidator.ErrorMessage = sMessage;
+            return;
+        }
+
+        args.IsValid = true;
+    }
+
+    protected void DuplicateAadharNames_ServerValidate(object source, ServerValidateEventArgs args)
+    {
+        string sMessage = GetDuplicateAadharNameMessage();
+        if (sMessage != string.Empty)
+        {
+            args.IsValid = false;
+            CustomValidator oCustomValidator = source as CustomValidator;
+            if (oCustomValidator != null)
+                oCustomValidator.ErrorMessage = sMessage;
+            return;
+        }
+
+        args.IsValid = true;
+    }
+
+    private string GetDuplicateAadharNumberMessage()
+    {
+        string sStudent = txtAadharCardNo.Text.Trim();
+        string sFather = txtFAadharCardNo.Text.Trim();
+        string sMother = txtMAadharCardNo.Text.Trim();
+
+        if (sStudent != string.Empty && sFather != string.Empty && sStudent == sFather)
+            return "Student and Father Aadhaar Card Number should not be same.";
+        if (sStudent != string.Empty && sMother != string.Empty && sStudent == sMother)
+            return "Student and Mother Aadhaar Card Number should not be same.";
+        if (sFather != string.Empty && sMother != string.Empty && sFather == sMother)
+            return "Father and Mother Aadhaar Card Number should not be same.";
+
+        return string.Empty;
+    }
+
+    private string GetDuplicateAadharNameMessage()
+    {
+        string sStudent = txtNameOnAadharCard.Text.Trim();
+        string sFather = txtFNameOnAadharCard.Text.Trim();
+        string sMother = txtMNameOnAadharCard.Text.Trim();
+
+        if (AadharNamesMatch(sStudent, sFather))
+            return "Student and Father Name on Aadhaar Card should not be same.";
+        if (AadharNamesMatch(sStudent, sMother))
+            return "Student and Mother Name on Aadhaar Card should not be same.";
+        if (AadharNamesMatch(sFather, sMother))
+            return "Father and Mother Name on Aadhaar Card should not be same.";
+
+        return string.Empty;
+    }
+
+    private bool AadharNamesMatch(string asFirst, string asSecond)
+    {
+        return asFirst != string.Empty && asSecond != string.Empty
+            && string.Equals(asFirst, asSecond, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void SelectAadharConfirmRadio(RadioButtonList aoRadio, DataRow aoRow, string asColumnName)
+    {
+        if (aoRow == null || !aoRow.Table.Columns.Contains(asColumnName) || aoRow[asColumnName] == DBNull.Value)
+            return;
+
+        string sValue = aoRow[asColumnName].ToString().Trim();
+        if (sValue == Constants.S_ONE || sValue.Equals(bool.TrueString, StringComparison.OrdinalIgnoreCase))
+            aoRadio.SelectedValue = Constants.S_ONE;
+        else if (sValue == Constants.S_ZERO || sValue.Equals(bool.FalseString, StringComparison.OrdinalIgnoreCase))
+            aoRadio.SelectedValue = Constants.S_ZERO;
+    }
+
+    private void SetTextIfColumnExists(DataRow aoRow, string asColumnName, TextBox aoTextBox)
+    {
+        if (aoRow != null && aoRow.Table.Columns.Contains(asColumnName) && aoRow[asColumnName] != DBNull.Value)
+            aoTextBox.Text = aoRow[asColumnName].ToString();
+    }
+
+    private bool IsAadharNameConfirmHidden()
+    {
+        return ConfigurationManager.AppSettings["SchoolID"].ToInt() != Constants.SchoolId.PPS.ToInt();
+    }
+
+    private void ApplyAadharNameConfirmationState()
+    {
+        if (IsAadharNameConfirmHidden())
+        {
+            txtNameOnAadharCard.BackColor = System.Drawing.Color.White;
+            txtFNameOnAadharCard.BackColor = System.Drawing.Color.White;
+            txtMNameOnAadharCard.BackColor = System.Drawing.Color.White;
+            return;
+        }
+
+        SetAadharNameBoxState(rdoStudentNameAsPerAadhar, txtNameOnAadharCard);
+        SetAadharNameBoxState(rdoFatherNameAsPerAadhar, txtFNameOnAadharCard);
+        SetAadharNameBoxState(rdoMotherNameAsPerAadhar, txtMNameOnAadharCard);
+    }
+
+    private void SetAadharNameBoxState(RadioButtonList aoRadio, TextBox aoNameBox)
+    {
+        aoNameBox.BackColor = aoRadio.SelectedValue == Constants.S_ZERO
+            ? System.Drawing.Color.FromName("#FFFFA0")
+            : System.Drawing.Color.White;
+    }
+
     protected void FatherAadharFile_ServerValidate(object source, ServerValidateEventArgs args)
     {
         CustomValidator oCustomValidator = source as CustomValidator;
         if (!flUploadFatherAaadhar.HasFile)
         {
+            if (!string.IsNullOrEmpty(hidFatherAadharCardFileName.Value))
+            {
+                args.IsValid = true;
+                return;
+            }
+
             args.IsValid = false;
-            oCustomValidator.ErrorMessage = "Please select file for Father's Aadhar Card.";
+            oCustomValidator.ErrorMessage = "Please select file for Father's Aadhaar Card.";
             return;
         }
 
@@ -522,7 +724,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         if (!allowedExtensions.Contains(extension))
         {
             args.IsValid = false;
-            oCustomValidator.ErrorMessage = "Please select valid file type for Father's Aadhar Card.";
+            oCustomValidator.ErrorMessage = "Please select valid file type for Father's Aadhaar Card.";
             return;
         }
 
@@ -530,7 +732,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         if (flUploadFatherAaadhar.PostedFile.ContentLength > 1048576)
         {
             args.IsValid = false;
-            oCustomValidator.ErrorMessage = "Size of Father's Aadhar Card file should not be more than 1 mb.";
+            oCustomValidator.ErrorMessage = "Size of Father's Aadhaar Card file should not be more than 1 mb.";
             return;
         }
 
@@ -542,8 +744,14 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         CustomValidator oCustomValidator = source as CustomValidator;
         if (!flUploadMotherAaadhar.HasFile)
         {
+            if (!string.IsNullOrEmpty(hidMotherAadharCardFileName.Value))
+            {
+                args.IsValid = true;
+                return;
+            }
+
             args.IsValid = false;
-            oCustomValidator.ErrorMessage = "Please select file for Mother's Aadhar Card.";
+            oCustomValidator.ErrorMessage = "Please select file for Mother's Aadhaar Card.";
             return;
         }
 
@@ -553,7 +761,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         if (!allowedExtensions.Contains(extension))
         {
             args.IsValid = false;
-            oCustomValidator.ErrorMessage = "Please select valid file type for Mother's Aadhar Card.";
+            oCustomValidator.ErrorMessage = "Please select valid file type for Mother's Aadhaar Card.";
             return;
         }
 
@@ -561,7 +769,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         if (flUploadMotherAaadhar.PostedFile.ContentLength > 1048576)
         {
             args.IsValid = false;
-            oCustomValidator.ErrorMessage = "Size of Mother's Aadhar Card file should not be more than 1 mb.";
+            oCustomValidator.ErrorMessage = "Size of Mother's Aadhaar Card file should not be more than 1 mb.";
             return;
         }
 
@@ -612,8 +820,8 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         //    lblAadharCard.Text = "Birth Certificate:";
         //else
         //{
-            lblAadharCard.Text = "Aadhar Card Scan Copy:";
-            cstValidateFileUpload.ErrorMessage = "Please select valid file type for Aadhar Card Scan Copy.";
+            lblAadharCard.Text = "Aadhaar Card Scan Copy : ";
+            cstValidateFileUpload.ErrorMessage = "Please select valid file type for Aadhaar Card Scan Copy.";
         //}
 
         if (iSchoolId == Constants.SchoolId.PPSN.ToInt())
@@ -641,10 +849,10 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             txtBirthState.BackColor = oBackColor;
             txtBirthCountry.BackColor = oBackColor;
             hidShowreligionValidation.Value = Constants.S_YES;
-           
-            tdAadharHeader.Visible = false;
-            tdAadharData.Visible = false;
-            trAadharNote.Visible = false;
+
+            tdAadharHeader.Visible = true;
+            tdAadharData.Visible = true;
+            cstValidateFileUpload.Enabled = true;
 
             tdSaralNoH.Visible = false;
             tdSaralNoData.Visible = false;
@@ -652,11 +860,11 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             custValBirthCountry.Enabled = true;
           
           
-            txtNameOnAadharCard.BackColor = oBackColor;
-            reqValNameAsPerAadhar.Enabled = true;
-           
             cstSchoolUDISE.Enabled = false;
             CustomValidator6.Enabled = false;
+
+            tdMotherMiddleName.InnerText = "(Middle Name)";
+            tdFatherMiddleName.InnerText = "(Middle Name)";
         }
         else
         {
@@ -671,8 +879,6 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         {
             System.Drawing.Color oBackColor = System.Drawing.Color.FromName("#FFFFA0");
             txtAadharCardNo.BackColor = oBackColor;
-            txtNameOnAadharCard.BackColor = oBackColor;
-            reqValNameAsPerAadhar.Enabled = true;
         }
 
         hidShowAdmissionCategoryValidation.Value = Constants.S_NO;
@@ -700,7 +906,6 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             txtMSurname.BackColor = oBackColor;
             txtFFatherName.BackColor = oBackColor;
             txtMHName.BackColor = oBackColor;
-            txtNameOnAadharCard.BackColor = oBackColor;
             
          
             //txtFFatherName.BackColor = oBackColor;
@@ -723,7 +928,6 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             reqValFatherFName.Enabled = true;
             reqValMotherHName.Enabled = true;
             custValMobileNo2.Enabled = true;
-            reqValNameAsPerAadhar.Enabled = true;
 
             tdPrfBatchHeader.Visible = true;
             tdPrfBatch.Visible = true;
@@ -745,9 +949,9 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             reqValmLastName.Enabled = true;
             cstValBirthCertificate.Enabled = true;
 
-            spnAadharNameNote.InnerText = "(Student name as per Birth Certificate / Aadhar Card / Leaving Certificate)";
-            spnFatherAadharName.InnerText = "----------------------------As per student Birth Certificate / Aadhar Card / Leaving Certificate----------------------------";
-            spnMotherAadharName.InnerText = "----------------------------As per student Birth Certificate / Aadhar Card / Leaving Certificate----------------------------";
+            spnAadharNameNote.InnerText = "----------------------------As per student Birth Certificate / Aadhaar Card----------------------------";
+            spnFatherAadharName.InnerText = "----------------------------As per student Birth Certificate / Aadhaar Card----------------------------";
+            spnMotherAadharName.InnerText = "----------------------------As per student Birth Certificate / Aadhaar Card----------------------------";
 
             trCasteCert.Visible = true;
             cstValCasteCertFile.Enabled = true;
@@ -817,11 +1021,6 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             hidShowreligionValidation.Value = Constants.S_YES;
             if (QueryString["AcadmicYearId"] == null)
                 hidAcademicYearId.Value = QueryString["AcademicYearId"];
-            if (hidAcademicYearId.Value.ToInt() >= 16)
-            {
-                reqValNameAsPerAadhar.Enabled = true;
-                txtNameOnAadharCard.Style.Add("background-color", "#ffffa0");
-            }
            }
 
         // Table Indices
@@ -983,7 +1182,8 @@ public partial class AdmissionFormStudentDetails : SchoolBase
                 txtSLastName.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["Last_Name"].ToString();
 
             hidStudentPhoto.Value = Constants.S_ZERO;
-            if (QueryString["IsEditMode"] != null && QueryString["IsEditMode"].ToString() == Constants.S_ONE)
+            string sEditMode = QueryString["IsEditMode"] != null ? QueryString["IsEditMode"].ToString() : string.Empty;
+            if (sEditMode == Constants.S_ONE || sEditMode == Constants.S_YES || hidIsEditMode.Value == Constants.S_YES)
             {
                 if (oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["First_Name"].ToString() != string.Empty)
                     txtSName.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["First_Name"].ToString();
@@ -1007,12 +1207,15 @@ public partial class AdmissionFormStudentDetails : SchoolBase
                     hidAadharCardScanCopy.Value = oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["AadharCardScanCopy"].ToString();
                 }
 
-                if (oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["BirthCertificateScanCopyFileName"].ToString() != string.Empty)
+                if (oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Columns.Contains("BirthCertificateScanCopyFileName")
+                    && oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["BirthCertificateScanCopyFileName"] != DBNull.Value
+                    && oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["BirthCertificateScanCopyFileName"].ToString() != string.Empty)
                 {
                     btnViewBirthCert.Visible = true;
-                    string sBirthCertFilePath = "..//DOWNLOADS//Admission//BirthCertificates//" + oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["BirthCertificateScanCopyFileName"].ToString();
+                    string sBirthCertFileName = oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["BirthCertificateScanCopyFileName"].ToString();
+                    string sBirthCertFilePath = "..//DOWNLOADS//Admission//BirthCertificates//" + sBirthCertFileName;
                     btnViewBirthCert.Attributes.Add("onclick", " window.open('" + sBirthCertFilePath + "', '', 'popup_window', 'height=150, width=100, resizable=No'); return false;");
-                    hidBirthCertificateScanCopy.Value = oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["BirthCertificateScanCopyFileName"].ToString();
+                    hidBirthCertificateScanCopy.Value = sBirthCertFileName;
                 }
 
                 imgPhoto.Visible = true;
@@ -1090,6 +1293,10 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             if (oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["NameAsPerAadharCard"].ToString() != string.Empty)
                 txtNameOnAadharCard.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["NameAsPerAadharCard"].ToString();
 
+            SelectAadharConfirmRadio(rdoStudentNameAsPerAadhar, oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0], "IsStudentNameAsPerAadhar");
+            SelectAadharConfirmRadio(rdoFatherNameAsPerAadhar, oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0], "IsFatherNameAsPerAadhar");
+            SelectAadharConfirmRadio(rdoMotherNameAsPerAadhar, oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0], "IsMotherNameAsPerAadhar");
+
             if (oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["Sex"].ToString() != string.Empty)
             {
                 if (oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["Sex"].ToString() == "M")
@@ -1104,7 +1311,13 @@ public partial class AdmissionFormStudentDetails : SchoolBase
                 txtMName.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["First_Name"].ToString();
                 txtMHName.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["Middle_Name"].ToString();
                 txtMAge.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["Age"].ToString() == Constants.S_ZERO ? string.Empty : oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0]["Age"].ToString();
+                SetTextIfColumnExists(oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0], "FatherNameOnAadharCard", txtFNameOnAadharCard);
+                SetTextIfColumnExists(oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0], "MotherNameOnAadharCard", txtMNameOnAadharCard);
+                SetTextIfColumnExists(oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0], "FAadharCardNumber", txtFAadharCardNo);
+                SetTextIfColumnExists(oDataSet.Tables[AdmissionMasterData.I_TABLE_MOTHER_DATA].Rows[0], "MAadharCardNumber", txtMAadharCardNo);
             }
+
+            ApplyAadharNameConfirmationState();
 
             if (oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["SaralNo"].ToString() != string.Empty)
                 txtSaralNo.Text = oDataSet.Tables[AdmissionMasterData.I_TABLE_STUDENT_DETAILS].Rows[0]["SaralNo"].ToString();
@@ -1328,7 +1541,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
     /// This method is used to set default values to controls.
     /// </summary>
     private void SetDefaultValuesToControls()
-    {   
+    {
         if (ConfigurationManager.AppSettings["SchoolID"].ToInt() != Constants.SchoolId.OWS.ToInt())
             txtEmail.BackColor = System.Drawing.ColorTranslator.FromHtml("#ffffa0");
 
@@ -1346,7 +1559,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         valSum.HeaderText = Constants.S_VALIDATION_SUMMARY_HEADER;
         hidServerDt.Value = DateTime.Today.ToString(Constants.S_DATE_FORMAT);
         txtSLastName.Focus();
-        
+
         if (Session[Constants.S_SESSION_STUDENT_ADMISSION_ID] != null && moUserRole != Constants.UserRoles.Student)
             hidStudentAdmisssionID.Value = Session[Constants.S_SESSION_STUDENT_ADMISSION_ID].ToString();
         else
@@ -1380,7 +1593,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             trSPSPermanentAddress.Visible = true;
             trSPSBirthDetails.Visible = true;
             trPersonalMarks.Visible = true;
-            trFirstPersonalMarks.Visible = true;            
+            trFirstPersonalMarks.Visible = true;
 
 
             lblAddress.Text = "Present Address : ";
@@ -1403,6 +1616,32 @@ public partial class AdmissionFormStudentDetails : SchoolBase
 
         if (ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPSN.ToInt() || ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPS.ToInt())
             lblResidenceType.Text = "Preference:";
+
+        if (ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPSN.ToInt())
+        {
+            spnAadharNameNote.InnerText = "---------------------------- As per student Birth Certificate ----------------------------";
+            spnFatherAadharName.InnerText = "---------------------------- As per student Birth Certificate ----------------------------";
+            spnMotherAadharName.InnerText = "---------------------------- As per student Birth Certificate ----------------------------";
+            //cstValidateFileUpload.Enabled = false;
+
+            lblStudentNameOnAadhar.Text = "Name on Aadhaar Card :";
+            lblFatherNameOnAadhar.Text = "Name on Aadhaar Card :";
+            lblMotherNameOnAadhar.Text = "Name on Aadhaar Card :";
+            //spnAdmissionPreference.InnerText = "(Only for Nanded City Residents)";
+        }
+
+        if (IsAadharNameConfirmHidden())
+        {
+            tdStudentAadharConfirmLabel.Visible = false;
+            tdStudentAadharConfirm.Visible = false;
+            tdFatherAadharConfirm.Visible = false;
+            tdMotherAadharConfirm.Visible = false;
+            cstValStudentNameAsPerAadhar.Enabled = false;
+            cstValFatherNameAsPerAadhar.Enabled = false;
+            cstValMotherNameAsPerAadhar.Enabled = false;
+            reqValNameAsPerAadhar.Enabled = false;
+            hidHideAadharNameConfirm.Value = Constants.S_YES;
+        }
 
         if (ConfigurationManager.AppSettings["SchoolID"].ToInt() == Constants.SchoolId.PPSH.ToInt())
         {
@@ -1431,7 +1670,6 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             trResidenceType.Visible = false;
             tdAadharData.Visible = false;
             tdAadharHeader.Visible = false;
-            trAadharNote.Visible = false;
             cstValidateFileUpload.Enabled = false;
             //trAadharNameNote.Visible = false;
             //trFatherAadharName.Visible = false;
@@ -1463,7 +1701,7 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         hidSNSSchoolId.Value = Constants.SchoolId.SNS.ToInt().ToString();
         hidOWSSchoolId.Value = Constants.SchoolId.OWS.ToInt().ToString();
         hidZLSPSchoolId.Value = Constants.SchoolId.ZLSP.ToInt().ToString();
-        hidSchoolIdBFS.Value = Constants.SchoolId.BFS.ToInt().ToString();       
+        hidSchoolIdBFS.Value = Constants.SchoolId.BFS.ToInt().ToString();
         
         cmbLivingLocation.Attributes.Add("onchange", "SetVisibilityOfLocationTxt(this)");
 
@@ -1477,6 +1715,13 @@ public partial class AdmissionFormStudentDetails : SchoolBase
             else
                 sStandardName = lblStdName.Text;
         }
+
+        miSchoolId = ConfigurationManager.AppSettings["SchoolID"].ToInt();
+
+           if (miSchoolId == Constants.SchoolId.VPMCPS.ToInt() && hidAcademicYearId.Value.ToInt() > 4)
+                hidStudentAadharValidationForVP.Value = "1";
+            else
+                hidStudentAadharValidationForVP.Value = "0";
     }
 
     /// <summary>
@@ -2029,11 +2274,37 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         attr.Value = txtNameOnAadharCard.Text;
         oXmlNode.Attributes.Append(attr);
 
-        if (Session[Constants.S_SESSION_STUDENT_ADMISSION_ID] != null && moUserRole != Constants.UserRoles.Student)
-        {
+        sAtrrName = "IsStudentNameAsPerAadhar";
+        attr = oDoc.CreateAttribute(sAtrrName);
+        attr.Value = rdoStudentNameAsPerAadhar.SelectedValue;
+        oXmlNode.Attributes.Append(attr);
+
+        sAtrrName = "IsFatherNameAsPerAadhar";
+        attr = oDoc.CreateAttribute(sAtrrName);
+        attr.Value = rdoFatherNameAsPerAadhar.SelectedValue;
+        oXmlNode.Attributes.Append(attr);
+
+        sAtrrName = "IsMotherNameAsPerAadhar";
+        attr = oDoc.CreateAttribute(sAtrrName);
+        attr.Value = rdoMotherNameAsPerAadhar.SelectedValue;
+        oXmlNode.Attributes.Append(attr);
+
+        sAtrrName = "FatherNameAsPerAadharCard";
+        attr = oDoc.CreateAttribute(sAtrrName);
+        attr.Value = txtFNameOnAadharCard.Text.Trim();
+        oXmlNode.Attributes.Append(attr);
+
+        sAtrrName = "FatherAadharCardNo";
+        attr = oDoc.CreateAttribute(sAtrrName);
+        attr.Value = txtFAadharCardNo.Text.Trim();
+        oXmlNode.Attributes.Append(attr);
+
+        if (string.IsNullOrEmpty(sLinkName))
             sLinkName = hidAadharCardScanCopy.Value;
+        if (string.IsNullOrEmpty(asBirthCertificateLinkName))
             asBirthCertificateLinkName = hidBirthCertificateScanCopy.Value;
-        }
+        else
+            hidBirthCertificateScanCopy.Value = asBirthCertificateLinkName;
 
         sAtrrName = "AadharCardScanCopy";
         attr = oDoc.CreateAttribute(sAtrrName);
@@ -2445,6 +2716,16 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         attr.Value = txtMAge.Text;
         oXmlNode.Attributes.Append(attr);
 
+        sAtrrName = "AadharCardNo";
+        attr = oDoc.CreateAttribute(sAtrrName);
+        attr.Value = txtMAadharCardNo.Text.Trim();
+        oXmlNode.Attributes.Append(attr);
+
+        sAtrrName = "NameAsPerAadharCard";
+        attr = oDoc.CreateAttribute(sAtrrName);
+        attr.Value = txtMNameOnAadharCard.Text.Trim();
+        oXmlNode.Attributes.Append(attr);
+
         sAtrrName = "Occupation";
         attr = oDoc.CreateAttribute(sAtrrName);
         attr.Value = hidMOccupationId.Value;
@@ -2606,6 +2887,55 @@ public partial class AdmissionFormStudentDetails : SchoolBase
                 txtPenNo.BackColor = System.Drawing.Color.FromName("#FFFFFF");
               }
         }
+
+        ApplyVpNurseryAadhaarValidation();
+    }
+
+    /// <summary>
+    /// VP (School ID 166), Academic Year ID 5 (2027-28) only.
+    /// Nursery: student Aadhaar is mandatory; mother and father Aadhaar are optional.
+    /// Any other standard: existing VP rules (student optional, parents required).
+    /// Existing 12-digit checks are left unchanged.
+    /// </summary>
+    private void ApplyVpNurseryAadhaarValidation()
+    {
+        if (hidStudentAadharValidationForVP.Value != "1")
+            return;
+        
+        string sStdName = string.Empty;
+        if (cmbStd.SelectedItem != null && cmbStd.SelectedValue != "0" && cmbStd.SelectedValue != string.Empty)
+            sStdName = cmbStd.SelectedItem.Text;
+        else if (cmbStd.Visible && cmbStd.SelectedItem != null)
+            sStdName = cmbStd.SelectedItem.Text;
+        else
+            sStdName = lblStdName.Text;
+
+        if (string.Equals(sStdName, "Nursery", StringComparison.OrdinalIgnoreCase))
+        {
+            hidShowAadharCardValidation.Value = Constants.S_YES;
+            txtAadharCardNo.BackColor = System.Drawing.Color.FromName("#FFFFA0");
+            txtAadharCardNo.CssClass = "TxtBoxMand";
+
+            reqValMAadharCardNo.Enabled = false;
+            reqValFAadharCardNo.Enabled = false;
+            txtMAadharCardNo.BackColor = System.Drawing.Color.White;
+            txtFAadharCardNo.BackColor = System.Drawing.Color.White;
+            txtMAadharCardNo.CssClass = "TxtBox";
+            txtFAadharCardNo.CssClass = "TxtBox";
+        }
+        else
+        {
+            hidShowAadharCardValidation.Value = Constants.S_NO;
+            txtAadharCardNo.BackColor = System.Drawing.Color.White;
+            txtAadharCardNo.CssClass = "TxtBox";
+
+            reqValMAadharCardNo.Enabled = true;
+            reqValFAadharCardNo.Enabled = true;
+            txtMAadharCardNo.BackColor = System.Drawing.Color.FromName("#FFFFA0");
+            txtFAadharCardNo.BackColor = System.Drawing.Color.FromName("#FFFFA0");
+            txtMAadharCardNo.CssClass = "TxtBoxMand";
+            txtFAadharCardNo.CssClass = "TxtBoxMand";
+        }
     }
 
     private void SetCurrentDate()
@@ -2747,13 +3077,13 @@ public partial class AdmissionFormStudentDetails : SchoolBase
         }
         if (iSchoolId == Constants.SchoolId.PPSN.ToInt() && cmbStd.SelectedItem.Text == "Nursery")
         {
-            var item = cmbResidenceType.Items.FindByText("Others");
-            if (item != null)
-                cmbResidenceType.Items.Remove(item);
+            //var item = cmbResidenceType.Items.FindByText("Others");
+            //if (item != null)
+            //    cmbResidenceType.Items.Remove(item);
 
-            var livingItem = cmbLivingLocation.Items.FindByText("Other");
-            if (livingItem != null)
-                cmbLivingLocation.Items.Remove(livingItem);
+            //var livingItem = cmbLivingLocation.Items.FindByText("Other");
+            //if (livingItem != null)
+            //    cmbLivingLocation.Items.Remove(livingItem);
         }
     }
     #endregion " Private Methods "	        
